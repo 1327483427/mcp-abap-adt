@@ -1,334 +1,417 @@
-# mcp-abap-adt: Your Gateway to ABAP Development Tools (ADT)
+[![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://stand-with-ukraine.pp.ua)
 
-This project provides a server that allows you to interact with SAP ABAP systems using the Model Context Protocol (MCP).  Think of it as a bridge that lets tools like [FLUJO](https://github.com/mario-andreschak/FLUJO), [Claude](https://claude.com/download) or [Cline](https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev) (a VS Code extension) talk to your ABAP system and retrieve information like source code, table structures, and more.  It's like having a remote control for your ABAP development environment!
+# <img src="logo.png" alt="mcp-abap-adt logo" width="36" align="absmiddle" /> mcp-abap-adt: Your Gateway to ABAP Development Tools (ADT)
 
-The server is published on npm as [`mcp-abap-adt`](https://www.npmjs.com/package/mcp-abap-adt) and listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.mario-andreschak/mcp-abap-adt`, so most MCP clients can install it with a single command.
+`mcp-abap-adt` is an MCP server for ABAP ADT in SAP ECC/S/4HANA (on-premise) and SAP BTP ABAP Cloud systems. It gives agents controlled access to real ABAP repositories through ADT, so analysis and changes are grounded in system data instead of assumptions. It is built for AI-assisted pair programming (AIPNV: AI Pairing, Not Vibing), not autopilot vibe coding.
 
-This guide is designed for beginners, so we'll walk through everything step-by-step.  We'll cover:
+**Primary workflows:**
+- **Deep ABAP analysis**: where-used, object metadata, repository navigation, object structure, semantic analysis, dependency and impact exploration.
+- **High-level ABAP development**: rapid CRUD and iterative updates for RAP and classic ABAP artifacts (classes, interfaces, function groups/modules, programs, DDIC, CDS/view/service artifacts), validated through ADT flows.
 
-1.  **Prerequisites:** What you need before you start.
-2.  **Installation and Setup:**  Getting everything up and running.
-3.  **Running the Server:**  Starting the server in different modes.
-4.  **Integrating with FLUJO:** The easiest way — one-click install from the Spotlight/Marketplace.
-5.  **Integrating with Cline:** Connecting this server to the Cline VS Code extension.
-6.  **Integrating with Claude Desktop:** Adding the server to the Claude Desktop app.
-7.  **Integrating with Claude Code:** Adding the server via `.mcp.json` or the CLI.
-8.  **Troubleshooting:**  Common problems and solutions.
-9.  **Available Tools:**  A list of the commands you can use.
+**Why teams use it:**
+- **Full CRUD** (not read-only): create, read, update, and delete ABAP artifacts
+- Works with **On-Premise (ECC/S/4HANA)**, **ABAP Cloud (BTP)**, and **Legacy** systems (BASIS < 7.50 via RFC)
+- **JWT/XSUAA**, **service key** (destination-based), and **RFC** authorization
+- Multiple transports: **stdio**, **HTTP**, **SSE**
+- Rich tool surface for ABAP objects, metadata, transports, and search
 
-## 1. Prerequisites
+**Authorization & Destinations (Important):** A *destination* is the filename of a service key stored locally. You place service keys in the service-keys directory, and use `--mcp=<destination>` to select which one to use. This is the primary auth model for on‑prem and BTP systems. See [Authentication & Destinations](docs/user-guide/AUTHENTICATION.md).
 
-Before you begin, you'll need a few things:
+You can configure MCP clients either manually (JSON/TOML) or via the configurator CLI (`@mcp-abap-adt/configurator`, repo: [`mcp-abap-adt-conf`](https://github.com/fr0ster/mcp-abap-adt-conf)).
 
-*   **An SAP ABAP System:**  This server connects to an existing ABAP system.  You'll need:
-    *   The system's URL (e.g., `https://my-sap-system.com:8000`)
-    *   A valid username and password for that system.
-    *   The SAP client number (e.g., `100`).
-    *   Ensure that your SAP system allows connections via ADT (ABAP Development Tools). This usually involves making sure the necessary services are activated in transaction `SICF`.  Your basis administrator can help with this. Specifically, you will need the following services to be active:
-        * `/sap/bc/adt`
+## Table of Contents
 
-*   **Node.js and npm:** Node.js is a JavaScript runtime that lets you run JavaScript code outside of a web browser.  npm (Node Package Manager) is included with Node.js and is used to install packages (libraries of code).
-    *   [Download Node.js](https://nodejs.org/en/download/).  **Choose the LTS (Long Term Support) version.**  This is the most stable version. Follow the installation instructions for your operating system.  Make sure to include npm in the installation (it's usually included by default).
-    *   **Verify Installation:** After installing Node.js, open a new terminal (command prompt on Windows, Terminal on macOS/Linux) and type:
-        ```bash
-        node -v
-        npm -v
-        ```
-        You should see version numbers for both Node.js and npm.  If you see an error, Node.js might not be installed correctly, or it might not be in your system's PATH.  (See Troubleshooting below).
+1. [Getting Started](#getting-started)
+2. [Architecture](#architecture)
+3. [Quick Start](#quick-start)
+4. [Use Cases](#use-cases)
+5. [Target Users](#target-users)
+6. [Capabilities (High-Level Focus)](#capabilities-high-level-focus)
+7. [Terminology](#terminology)
+8. [Authorization & Destinations](#authorization--destinations)
+9. [Registries](#registries)
+10. [Features](#features)
+11. [Documentation](#documentation)
+12. [Dependencies](#dependencies)
+13. [Running the Server](#running-the-server)
 
-*   **Git (or GitHub Desktop) (optional in most cases):**  We'll use Git to download the project code.  You have two options:
-    *   **Git:**  The command-line tool.  [Download Git](https://git-scm.com/downloads).  Choose the version for your operating system (Windows, macOS, Linux). Follow the installation instructions.
-    *   **GitHub Desktop:**  A graphical user interface for Git.  Easier for beginners!  [Download GitHub Desktop](https://desktop.github.com/).  Follow the installation instructions.
+## Getting Started
 
-## 2. Installation and Setup
-
-Now, let's get the project code and set it up:
-
-### Install with FLUJO (recommended)
-
-See [Integrating with FLUJO](https://github.com/mario-andreschak/mcp-abap-adt#4-integrating-with-flujo)
-
-### Install from npm
-
-The server is published on npm, so you don't need to clone or build anything. Most MCP clients can run it directly with `npx`:
+Install the server and configure your client using the configurator:
 
 ```bash
-npx -y mcp-abap-adt
+npm install -g @mcp-abap-adt/core
+npm install -g @mcp-abap-adt/configurator
+
+# stdio (destination)
+mcp-conf --client cline --name abap --mcp TRIAL
+
+# HTTP (streamable HTTP)
+mcp-conf --client copilot --name abap --transport http --url http://localhost:3090/mcp/stream/http --mcp trial
 ```
 
-You'll typically configure this inside your MCP client rather than run it by hand — point the client at the command `npx` with args `["-y", "mcp-abap-adt"]` and supply your SAP credentials as environment variables (`SAP_URL`, `SAP_USERNAME`, `SAP_PASSWORD`, `SAP_CLIENT`; optionally `SAP_LANGUAGE`, `TLS_REJECT_UNAUTHORIZED`). See the integration sections below for [](#4-integrating-with-) and [Cline](#5-integrating-with-cline).
+Full configurator usage (separate repo): [CLIENT_INSTALLERS.md](https://github.com/fr0ster/mcp-abap-adt-conf/tree/main/docs/CLIENT_INSTALLERS.md).
 
-To install it globally instead:
+## Terminology
+
+**Destination**: a local service key filename. You store service keys in the standard `service-keys` directory, and pass the filename (without extension) via `--mcp=<destination>` to select which system to use.
+
+See [docs/user-guide/TERMINOLOGY.md](docs/user-guide/TERMINOLOGY.md) for the full list.
+
+## Authorization & Destinations
+
+Destination-based auth is the default. Drop service keys into the standard platform folder and use the filename as your destination:
 
 ```bash
-npm install -g mcp-abap-adt
+mcp-abap-adt --transport=stdio --mcp=TRIAL
 ```
 
-### Manual Installation (from source)
-1.  **Clone the Repository:**
-    *   **Using Git (command line):**
-        1.  Open a terminal (command prompt or Terminal).
-        2.  Navigate to the directory where you want to store the project.  For example, to put it on your Desktop:
-            ```bash
-            cd Desktop
-            ```
-        3.  Clone the repository:
-            ```bash
-            git clone https://github.com/mario-andreschak/mcp-abap-adt
-            ```
-        4.  Change into the project directory:
-            ```bash
-            cd mcp-abap-adt  # Or whatever the folder name is
-            ```
-    *   **Using GitHub Desktop:**
-        1.  Open GitHub Desktop.
-        2.  Click "File" -> "Clone Repository...".
-        3.  In the "URL" tab, paste the repository URL.
-        4.  Choose a local path (where you want to save the project on your computer).
-        5.  Click "Clone".
+Standard service key paths:
+- Unix (Linux/macOS): `~/.config/mcp-abap-adt/service-keys/<destination>.json`
+- Windows: `%USERPROFILE%\\Documents\\mcp-abap-adt\\service-keys\\<destination>.json`
 
-2.  **Install Dependencies:**  This downloads all the necessary libraries the project needs.  In the terminal, inside the root directory, run:
-    ```bash
-    npm install
-    ```
-    This might take a few minutes.
+For full details (paths, `.env`, direct headers), see [Authentication & Destinations](docs/user-guide/AUTHENTICATION.md).
 
-3.  **Build the Project:** This compiles the code into an executable format.
-    ```bash
-    npm run build
-    ```
+## Architecture
 
-4.  **Create a `.env` file:** This file stores sensitive information like your SAP credentials.  It's *very* important to keep this file secure.
-    1.  In the root directory, create a new file named `.env` (no extension).
-    2.  Open the `.env` file in a text editor (like Notepad, VS Code, etc.).
-    3.  Add the following lines, replacing the placeholders with your actual SAP system information:
-        Important: If your password contains a "#" character, make sure to enclose your password in quotes!
-        ```
-        SAP_URL=https://your-sap-system.com:8000  # Your SAP system URL
-        SAP_USERNAME=your_username              # Your SAP username
-        SAP_PASSWORD=your_password              # Your SAP password
-        SAP_CLIENT=100                         # Your SAP client
-        ```
-        **Important:**  Never share your `.env` file with anyone, and never commit it to a Git repository!
+The project provides two main usage patterns:
 
-## 3. Running the Server
+### 1. Standalone MCP Server (Default)
+Run as a standalone MCP server with stdio, HTTP, or SSE transport:
+```bash
+mcp-abap-adt                           # stdio (default)
+mcp-abap-adt --transport=http          # HTTP mode
+mcp-abap-adt --transport=sse           # SSE mode
+```
 
-To be fair, you usually dont usually "run" this server on it's own. It is supposed to be integrated into an MCP Client like Claude, FLUJO, Cline, etc. But you *can* manually run the server in two main ways:
+### 2. Embeddable Server (For Integration)
+Embed MCP server into existing applications (e.g., SAP CAP/CDS, Express):
+```typescript
+import { EmbeddableMcpServer } from '@mcp-abap-adt/core/server';
 
-*   **Standalone Mode:**  This runs the server directly, and it will output messages to the terminal. The server will start and wait for client connections, so potentially rendering it useless except to see if it starts.
-*   **Development/Debug Mode:** This runs the server with the MCP Inspector. You can open the URL that it outputs in your browser and start playing around.
+const server = new EmbeddableMcpServer({
+  connection,              // Your AbapConnection instance
+  logger,                  // Optional logger
+  exposition: ['readonly', 'high'],  // Handler groups to expose
+});
+await server.connect(transport);
+```
 
-### 3.1 Standalone Mode
+## Quick Start
 
-To run the server in standalone mode, use the following command in the terminal (from the root directory):
+1. **Install server**: See [Installation Guide](docs/installation/INSTALLATION.md)
+2. **Configure client (auto)**: Use `mcp-conf` from `@mcp-abap-adt/configurator` (repo: [`mcp-abap-adt-conf`](https://github.com/fr0ster/mcp-abap-adt-conf), docs: [CLIENT_INSTALLERS.md](https://github.com/fr0ster/mcp-abap-adt-conf/tree/main/docs/CLIENT_INSTALLERS.md))
+3. **Configure client (manual)**: See [Client Configuration](docs/user-guide/CLIENT_CONFIGURATION.md)
+4. **Use**:
+   - [Read-Only Tools](docs/user-guide/AVAILABLE_TOOLS_READONLY.md)
+   - [High-Level Tools](docs/user-guide/AVAILABLE_TOOLS_HIGH.md)
+   - [Low-Level Tools](docs/user-guide/AVAILABLE_TOOLS_LOW.md)
+   - [Legacy System Tools](docs/user-guide/AVAILABLE_TOOLS_LEGACY.md)
+
+## Use Cases
+
+- **Impact analysis / where-used before changes**: map object usage and probable blast radius.
+- **Dependency audit**: inspect links across classes, interfaces, DDIC, CDS/views, and RAP artifacts.
+- **Migration and cleanup prep**: extract repository facts to plan refactoring or cloud-readiness work.
+- **RAP and ABAP iterative development**: create/update artifacts quickly with ADT-backed operations.
+- **Automated documentation and RAG ingestion**: pull structured facts from ABAP systems for downstream tooling.
+
+## Target Users
+
+- ABAP developers and ABAP architects
+- RAP developers
+- Team leads and tech leads who need fast repository visibility
+- Teams building RAG/agent workflows for SAP landscapes
+
+## Capabilities (High-Level Focus)
+
+Key examples of high-value workflows and tools:
+
+- **Repository and impact analysis**: `GetWhereUsed`, `DescribeByList`, `GetObjectStructure`, `GetObjectInfo`, `SearchObject`, `GetPackageTree`, `GetPackageContents`
+- **Code and semantic introspection**: `GetAbapAST`, `GetAbapSemanticAnalysis`, `GetIncludesList`, `GetProgFullCode`
+- **RAP development**: `CreateBehaviorDefinition`, `UpdateBehaviorDefinition`, `CreateBehaviorImplementation`, `UpdateBehaviorImplementation`, `CreateServiceDefinition`, `UpdateServiceDefinition`, `CreateMetadataExtension`, `UpdateMetadataExtension`
+- **CDS/View development**: `CreateView`, `UpdateView`, `GetView`, `DeleteView`
+- **ABAP OO CRUD**: `CreateClass`, `UpdateClass`, `GetClass`, `DeleteClass`, `CreateInterface`, `UpdateInterface`, `GetInterface`, `DeleteInterface`
+- **Function module/group CRUD**: `CreateFunctionGroup`, `UpdateFunctionGroup`, `GetFunctionGroup`, `DeleteFunctionGroup`, `CreateFunctionModule`, `UpdateFunctionModule`, `GetFunctionModule`, `DeleteFunctionModule`
+- **Transport and activation support**: `CreateTransport`, `GetTransport`, `ActivateObject`
+
+## Registries
+
+Published in the official MCP Registry and listed on Glama.ai.
+
+- MCP Registry: [docs/deployment/MCP_REGISTRY.md](docs/deployment/MCP_REGISTRY.md)
+- Glama.ai:
+  <a href="https://glama.ai/mcp/servers/@fr0ster/mcp-abap-adt">
+    <img width="380" height="200" src="https://glama.ai/mcp/servers/@fr0ster/mcp-abap-adt/badge" />
+  </a>
+
+## Features
+
+- **🏗️ Domain Management**: `GetDomain`, `CreateDomain`, `UpdateDomain` - Create, retrieve, and update ABAP domains
+- **📊 Data Element Management**: `GetDataElement`, `CreateDataElement`, `UpdateDataElement` - Create, retrieve, and update ABAP data elements
+- **📦 Table Management**: `GetTable`, `CreateTable`, `GetTableContents` - Create and retrieve ABAP database tables with data preview
+- **🏛️ Structure Management**: `GetStructure`, `CreateStructure` - Create and retrieve ABAP structures
+- **👁️ View Management**: `GetView`, `CreateView`, `UpdateView` - Create and manage CDS Views and Classic Views
+- **🎓 Class Management**: `GetClass`, `CreateClass`, `UpdateClass` - Create, retrieve, and update ABAP classes
+- **📝 Program Management**: `GetProgram`, `CreateProgram`, `UpdateProgram` - Create, retrieve, and update ABAP programs
+- **🔧 Behavior Definition (BDEF) Management**: `GetBehaviorDefinition`, `CreateBehaviorDefinition`, `UpdateBehaviorDefinition` - Create and manage ABAP Behavior Definitions with support for Managed, Unmanaged, Abstract, and Projection types
+- **📋 Metadata Extension (DDLX) Management**: `CreateMetadataExtension`, `UpdateMetadataExtension` - Create and manage ABAP Metadata Extensions
+- **⚡ Activation**: `ActivateObject` - Universal activation for any ABAP object
+- **🚚 Transport Management**: `CreateTransport`, `GetTransport` - Create and retrieve transport requests
+- **🔍 Enhancement Analysis**: `GetEnhancements`, `GetEnhancementImpl`, `GetEnhancementSpot` - Enhancement discovery and analysis
+- **📋 Include Management**: `GetIncludesList` - Recursive include discovery
+- **🔍 System Tools**: `GetInactiveObjects` - Monitor inactive objects waiting for activation
+- **🧪 Runtime Diagnostics**: `RuntimeCreateProfilerTraceParameters`, `RuntimeListProfilerTraceFiles`, `RuntimeGetProfilerTraceData`, `RuntimeListDumps`, `RuntimeGetDumpById` - Profiling and dump analysis with JSON payloads
+- **🚀 SAP BTP Support**: JWT/XSUAA authentication with browser-based token helper
+- **🔑 Destination-Based Authentication**: Service key-based authentication with automatic token management (see [Client Configuration](docs/user-guide/CLIENT_CONFIGURATION.md#destination-based-authentication))
+- **💾 Freestyle SQL**: `GetSqlQuery` - Execute custom SQL queries via ADT Data Preview API
+
+> ℹ️ **ABAP Cloud limitation**: Direct ADT data preview of database tables is blocked by SAP BTP backend policies. The server returns a descriptive error when attempting such operations. On-premise systems continue to support data preview.
+
+## Documentation
+
+### For Users
+- **[Docs Index](docs/README.md)** - Full documentation index
+- **[Installation Guide](docs/installation/README.md)** - Installation overview and platform guides
+- **[User Guide](docs/user-guide/README.md)** - End-user docs (auth, config, tools)
+- **[Authentication & Destinations](docs/user-guide/AUTHENTICATION.md)** - Destination-based auth and service keys
+- **[Handlers Management](docs/user-guide/HANDLERS_MANAGEMENT.md)** - Enable/disable handler groups
+- **Configurator**: `@mcp-abap-adt/configurator` (repo: [`mcp-abap-adt-conf`](https://github.com/fr0ster/mcp-abap-adt-conf)) provides the `mcp-conf` CLI to auto-configure clients
+- **Tools by level**
+  - [Read-Only Tools](docs/user-guide/AVAILABLE_TOOLS_READONLY.md)
+  - [High-Level Tools](docs/user-guide/AVAILABLE_TOOLS_HIGH.md)
+  - [Low-Level Tools](docs/user-guide/AVAILABLE_TOOLS_LOW.md)
+  - [Legacy System Tools](docs/user-guide/AVAILABLE_TOOLS_LEGACY.md)
+
+### For Administrators
+- **[Deployment Docs](docs/deployment/README.md)** - MCP Registry, Docker, release notes
+- **[Server Configuration](docs/configuration/YAML_CONFIG.md)** - YAML config reference
+
+### For Developers
+- **[Architecture Documentation](docs/architecture/README.md)** - System architecture and design decisions
+- **[Development Documentation](docs/development/README.md)** - Testing guides and development resources
+- **[CHANGELOG.md](CHANGELOG.md)** - Version history and changes
+
+## Dependencies
+
+This project uses two npm packages:
+
+- **[@mcp-abap-adt/connection](https://www.npmjs.com/package/@mcp-abap-adt/connection)** – connection/auth/session layer
+- **[@mcp-abap-adt/adt-clients](https://www.npmjs.com/package/@mcp-abap-adt/adt-clients)** – Builder-first ADT clients
+
+These packages are automatically installed via `npm install` and are published to npm.
+
+---
+
+
+## Running the Server
+
+### Global Installation (Recommended)
+After installing globally with `npm install -g`, you can run from any directory:
 
 ```bash
-npm run start
+# Show help
+mcp-abap-adt --help
+
+# Default HTTP mode (works without .env file)
+mcp-abap-adt
+
+# HTTP mode on custom port
+mcp-abap-adt --http-port=8080
+
+# Use stdio mode (for MCP clients, requires .env file or --mcp parameter)
+mcp-abap-adt --transport=stdio
+
+# Use stdio mode with auth-broker (--mcp parameter)
+mcp-abap-adt --transport=stdio --mcp=TRIAL
+
+# Use env destination from platform sessions store
+mcp-abap-adt --env=trial
+
+# Use explicit .env file path
+mcp-abap-adt --env-path=/path/to/my.env
+
+# SSE mode (requires .env file or --mcp parameter)
+mcp-abap-adt --transport=sse --sse-port=3001
+
+# SSE mode with auth-broker (--mcp parameter)
+mcp-abap-adt --transport=sse --mcp=TRIAL
 ```
 
-You should see messages in the terminal indicating that the server is running.  It will listen for connections from MCP clients.  The server will keep running until you stop it (usually with Ctrl+C).
+### Development Mode
+```bash
+# Build and run locally
+npm run build
+npm start
 
-### 3.2 Development/Debug Mode (with Inspector)
+# HTTP mode
+npm run start:http
 
-This mode is useful for debugging.
+# SSE mode
+npm run start:sse
 
-1.  **Start the server in debug mode:**
-    ```bash
-    npm run dev
-    ```
-    This will start the server and output a message like:  `🔍 MCP Inspector is up and running at http://localhost:5173 🚀`.
-    This is the URL you'll use to open the MCP inspector in your Browser.
+# Legacy v1 server (for backward compatibility)
+npm run start:legacy
+```
 
-## 4. Integrating with FLUJO
+### Environment Configuration
 
-[FLUJO](https://github.com/mario-andreschak/FLUJO) is the easiest way to use this server — no cloning, building, or editing JSON config. `mcp-abap-adt` is a curated Spotlight server, so it installs with a single click:
+Env resolution:
+1. `--env-path=<path|file>` (or `MCP_ENV_PATH`) for explicit `.env` file.
+   - Absolute path: used as-is.
+   - Relative path or file name only (e.g. `my.env`): resolved from current working directory.
+2. `--env=<destination>` for destination file in standard sessions store:
+   - Unix: `~/.config/mcp-abap-adt/sessions/<destination>.env`
+   - Windows: `%USERPROFILE%\\Documents\\mcp-abap-adt\\sessions\\<destination>.env`
+3. Fallback to `.env` in current working directory.
 
-1.  In FLUJO, navigate to **MCP**.
-2.  Click **Add Server**.
-3.  On the **Spotlight** tab, click **mcp-abap-adt** (or switch to the **Marketplace** tab and find it there).
-4.  FLUJO fetches the package automatically and opens the **Local Server** tab. Enter your SAP **URL**, **Username**, and **Password** (and client), then click **Save**.
+**Example .env file:**
+```bash
+SAP_URL=https://your-sap-system.com
+SAP_CLIENT=100
+SAP_AUTH_TYPE=basic
+SAP_USERNAME=your-username
+SAP_PASSWORD=your-password
+```
 
-That's it — FLUJO downloads and runs the npm package for you.
+For JWT authentication (SAP BTP):
+```bash
+SAP_URL=https://your-btp-system.com
+SAP_CLIENT=100
+SAP_AUTH_TYPE=jwt
+SAP_JWT_TOKEN=your-jwt-token
+```
 
-### Streamable HTTP transport (via FLUJO)
+For legacy systems (RFC):
+```bash
+SAP_URL=https://your-legacy-system.com
+SAP_CLIENT=100
+SAP_AUTH_TYPE=basic
+SAP_USERNAME=your-username
+SAP_PASSWORD=your-password
+SAP_CONNECTION_TYPE=rfc
+```
 
-`mcp-abap-adt` runs over stdio. If you need to reach it over **streamable HTTP** — for example from another app on your machine or a client that only speaks HTTP — let FLUJO re-host it: install the server in FLUJO as above, then toggle **"Expose to external apps"** on the server. FLUJO's built-in mcp-proxy then serves it over HTTP at `http://localhost:4200/mcp-proxy/mcp-abap-adt`, and any HTTP-capable MCP client can connect with a config like:
+RFC can also go through a saprouter or message server (load balancing) —
+see [RFC Connections](docs/user-guide/RFC_CONNECTIONS.md):
+
+```bash
+SAP_SAPROUTER=/H/router-host/S/3299/H/target-host/S/3200   # direct via router
+# or load balancing:
+SAP_MSHOST=message-server-host
+SAP_R3NAME=PRD
+SAP_GROUP=PUBLIC
+```
+
+See [RFC Setup Guide](docs/installation/RFC_SETUP.md) for prerequisites (SAP NW RFC SDK).
+
+### Multi-Project HTTP Deployment (on-prem)
+
+The default system type is **onprem** (`SAP_SYSTEM_TYPE` opts into `cloud`/`legacy`).
+Run one server instance and let each MCP client project pass its own SAP
+connection in request headers:
+
+```bash
+node ./bin/mcp-abap-adt.js --transport=http   # http://127.0.0.1:3090/mcp/stream/http
+```
 
 ```json
 {
-  "mcpServers": {
-    "mcp-abap-adt": {
-      "type": "http",
-      "url": "http://localhost:4200/mcp-proxy/mcp-abap-adt"
-    }
+  "type": "http",
+  "url": "http://127.0.0.1:3090/mcp/stream/http",
+  "headers": {
+    "x-sap-url": "http://sap-host.example.com:8000",
+    "x-sap-auth-type": "basic",
+    "x-sap-login": "your-username",
+    "x-sap-password": "your-password",
+    "x-sap-client": "300"
   }
 }
 ```
 
-FLUJO keeps your SAP credentials with the installed server, so the HTTP config itself carries none.
+Connections are pooled per system+credentials and per-system caches are
+isolated, so concurrent multi-system use is safe. RFC routing headers
+(`x-sap-connection-type`, `x-sap-saprouter`, `x-sap-mshost`, ...) work in the
+same way — see [RFC Connections](docs/user-guide/RFC_CONNECTIONS.md).
 
-## 5. Integrating with Cline
-
-Cline is a VS Code extension that uses MCP servers to provide language support. Here's how to connect this ABAP server to Cline:
-
-1.  **Install Cline:** If you haven't already, install the "Cline" extension in VS Code.
-
-2.  **Open Cline Settings:**
-    *   Open the VS Code settings (File -> Preferences -> Settings, or Ctrl+,).
-    *   Search for "Cline MCP Settings".
-    *   Click "Edit in settings.json". This will open the `cline_mcp_settings.json` file.  The full path is usually something like: `C:\Users\username\AppData\Roaming\Code\User\globalStorage\saoudrizwan.claude-dev\settings\cline_mcp_settings.json` (replace `username` with your Windows username).
-
-3.  **Add the Server Configuration:**  You'll need to add an entry to the `mcpServers` object in the `cline_mcp_settings.json` file.  The recommended way is to run the published npm package via `npx` and pass your SAP credentials as environment variables — no local build required:
-
-    ```json
-    {
-      "mcpServers": {
-        "mcp-abap-adt": {
-          "command": "npx",
-          "args": ["-y", "mcp-abap-adt"],
-          "env": {
-            "SAP_URL": "https://your-sap-system.com:8000",
-            "SAP_USERNAME": "your_username",
-            "SAP_PASSWORD": "your_password",
-            "SAP_CLIENT": "100"
-          },
-          "disabled": false,
-          "autoApprove": []
-        }
-        // ... other server configurations ...
-      }
-    }
-    ```
-
-    If you installed from source instead (see Manual Installation), point `command` at `node` with an absolute path to the build output, e.g. `"args": ["C:/PATH_TO/mcp-abap-adt/dist/index.js"]`, and configure credentials via the `.env` file.
-
-4.  **Test the Connection:**
-    *   Cline should automatically connect to the server.  You will see the Server appear in the "MCP Servers" Panel (in the Cline extension, you'll find different buttons on the top.)
-    *   Ask Cline to get the Sourcecode of a program and it should mention the MCP Server and should try to use the corresponding tools
-
-## 6. Integrating with Claude Desktop
-
-[Claude Desktop](https://claude.ai/download) can run this server directly via the published npm package.
-
-1.  Open Claude Desktop → **Settings** → **Developer** → **Edit Config**. This opens `claude_desktop_config.json`. The file lives at:
-    *   **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
-    *   **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
-
-2.  Add an `mcp-abap-adt` entry under `mcpServers`, filling in your SAP credentials:
-
-    ```json
-    {
-      "mcpServers": {
-        "mcp-abap-adt": {
-          "command": "npx",
-          "args": ["-y", "mcp-abap-adt"],
-          "env": {
-            "SAP_URL": "https://your-sap-system.com:8000",
-            "SAP_USERNAME": "your_username",
-            "SAP_PASSWORD": "your_password",
-            "SAP_CLIENT": "100"
-          }
-        }
-      }
-    }
-    ```
-
-3.  Save the file and **restart Claude Desktop**. The ABAP tools appear under the tools (🔨) menu.
-
-> **Windows tip:** if `npx` isn't found, set `"command": "npx.cmd"`, or use the full path to `node` with the absolute path to `dist/index.js` from a source install.
-
-## 7. Integrating with Claude Code
-
-[Claude Code](https://claude.com/claude-code) reads MCP servers from a `.mcp.json` file in your project root (shared with your team) or from user/project scope via the CLI.
-
-**Option A — `.mcp.json` in your project root:**
-
-```json
-{
-  "mcpServers": {
-    "mcp-abap-adt": {
-      "command": "npx",
-      "args": ["-y", "mcp-abap-adt"],
-      "env": {
-        "SAP_URL": "https://your-sap-system.com:8000",
-        "SAP_USERNAME": "your_username",
-        "SAP_PASSWORD": "your_password",
-        "SAP_CLIENT": "100"
-      }
-    }
-  }
-}
-```
-
-Because this file is committed to your repo, avoid putting real passwords in it — either use placeholder values that each developer fills in locally, or reference environment variables (Claude Code expands `${VAR}` in `.mcp.json`), e.g. `"SAP_PASSWORD": "${SAP_PASSWORD}"`.
-
-**Option B — add it from the CLI:**
-
+**Generate .env from Service Key (JWT):**
 ```bash
-claude mcp add mcp-abap-adt \
-  --env SAP_URL=https://your-sap-system.com:8000 \
-  --env SAP_USERNAME=your_username \
-  --env SAP_PASSWORD=your_password \
-  --env SAP_CLIENT=100 \
-  -- npx -y mcp-abap-adt
+# Install the connection package globally (one-time setup)
+npm install -g @mcp-abap-adt/connection
+
+# Generate .env file from service key JSON
+mcp-auth auth -k path/to/service-key.json
 ```
 
-Add `--scope project` to write it to the shared `.mcp.json`, or `--scope user` to make it available across all your projects. Verify with `claude mcp list`.
+This will automatically create/update `.env` file with JWT tokens and connection details.
 
-## 8. Troubleshooting
+**.env comments rule:** only full-line comments are supported (lines that start with `#`).  
+Inline comments are not parsed, so keep comments on separate lines.
 
-*   **`node -v` or `npm -v` gives an error:**
-    *   Make sure Node.js is installed correctly. First try closing the Terminal/Powershell/cmd.exe in which you were executing the command. Try restarting your computer. Try reinstalling it.
-    *   Ensure that the Node.js installation directory is in your system's PATH environment variable.  On Windows, you can edit environment variables through the System Properties (search for "environment variables" in the Start Menu).
-*   **`npm install` fails:**
-    *   Make sure you have an internet connection.
-    *   Try deleting the `node_modules` folder and running `npm install` again.
-    *   If you're behind a proxy, you might need to configure npm to use the proxy.  Search online for "npm proxy settings".
-*   **Cline doesn't connect to the server:**
-    *   Double-check the settings in `cline_mcp_settings.json`.  It *must* be the correct, absolute path to the `root-server` directory, and use double backslashes on Windows.
-    *   Make sure the server is running (use `npm run start` to check).
-    *   Restart VS Code.
-    *   Alternatively: 
-    *   Navigate to the root folder of mcp-abap-adt in your Explorer, Shift+Right-Click and select "Open Powershell here". (Or open a Powershell and navigate to the folder using `cd C:/PATH_TO/mcp-abap-adt/`
-    *   Run "npm install"
-    *   Run "npm run build"
-    *   Run "npx @modelcontextprotocol/inspector node dist/index.js"
-    *   Open your browser at the URL it outputs. Click "connect" on the left side.
-    *   Click "Tools" on the top, then click "List Tools"
-    *   Click GetProgram and enter "SAPMV45A" or any other Report name as Program Name on the right
-    *   Test and see what the output is
-*   **SAP connection errors:**
-    *   Verify your SAP credentials in the `.env` file.
-    *   Ensure that the SAP system is running and accessible from your network.
-    *   Make sure that your SAP user has the necessary authorizations to access the ADT services.
-    *   Check that the required ADT services are activated in transaction `SICF`.
-    *   If you're using self-signed certificates or there is an issue with your SAP systems http config, make sure to set TLS_REJECT_UNAUTHORIZED as described above!
+**Claude recommendation:** place the service key in the service-keys directory and use `--mcp=<destination>` (avoid manual JWT tokens).
 
-## 9. Available Tools
+### Command-Line Options
 
-This server provides the following tools, which can be used through FLUJO, Cline, Claude Desktop, Claude Code, or any other MCP client:
+**Authentication:**
+- `--auth-broker` - Force use of auth-broker (service keys), ignore .env file
+- `--auth-broker-path=<path>` - Custom path for auth-broker service keys and sessions
+- `--browser-auth-port=<port>` - Override OAuth browser callback port (default: 5000 for HTTP, 4000 for SSE, 4001 for stdio)
+- `--connection-type=<http|rfc>` - SAP connection transport: `http` (default) or `rfc` (legacy systems)
+- `--unsafe` - Enable file-based session storage (persists tokens to disk). By default, sessions are stored in-memory (secure, lost on restart)
 
-| Tool Name           | Description                                       | Input Parameters                                                   | Example Usage (in Cline)                                   |
-| ------------------- | ------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `GetProgram`        | Retrieve ABAP program source code.                | `program_name` (string): Name of the ABAP program.                 | `@tool GetProgram program_name=ZMY_PROGRAM`                |
-| `GetClass`          | Retrieve ABAP class source code.                  | `class_name` (string): Name of the ABAP class.                     | `@tool GetClass class_name=ZCL_MY_CLASS`                   |
-| `GetFunctionGroup`  | Retrieve ABAP Function Group source code.         | `function_group` (string): Name of the function group              | `@tool GetFunctionGroup function_group=ZMY_FUNCTION_GROUP` |
-| `GetFunction`       | Retrieve ABAP Function Module source code.        | `function_name` (string), `function_group` (string)                | `@tool GetFunction function_name=ZMY_FUNCTION function_group=ZFG`|
-| `GetStructure`      | Retrieve ABAP Structure.                          | `structure_name` (string): Name of the DDIC Structure.             | `@tool GetStructure structure_name=ZMY_STRUCT`             |
-| `GetTable`          | Retrieve ABAP table structure.                    | `table_name` (string): Name of the ABAP DB table.                  | `@tool GetTable table_name=ZMY_TABLE`                      |
-| `GetTableContents`  | Retrieve contents of an ABAP table.               | `table_name` (string), `max_rows` (number, optional, default 100)  | `@tool GetTableContents table_name=ZMY_TABLE max_rows=50`  |
-| `GetCDSView`        | Retrieve CDS view (DDL source) source code.       | `cds_view_name` (string): Name of the CDS view (DDL source name).  | `@tool GetCDSView cds_view_name=I_CURRENCY`                |
-| `GetPackage`        | Retrieve ABAP package details.                    | `package_name` (string): Name of the ABAP package.                 | `@tool GetPackage package_name=ZMY_PACKAGE`                |
-| `GetTypeInfo`       | Retrieve ABAP type information.                   | `type_name` (string): Name of the ABAP type.                       | `@tool GetTypeInfo type_name=ZMY_TYPE`                     |
-| `GetInclude`        | Retrieve ABAP include source code                 | `include_name` (string): name of the ABAP include`                 | `@tool GetInclude include_name=ZMY_INCLUDE`                |
-| `SearchObject`      | Search for ABAP objects using quick search.       | `query` (string), `maxResults` (number, optional, default 100)     | `@tool SearchObject query=ZMY* maxResults=20`              |
-| `GetInterface`      | Retrieve ABAP interface source code.              | `interface_name` (string): Name of the ABAP interface.             | `@tool GetInterface interface_name=ZIF_MY_INTERFACE`       |
-| `GetTransaction`    | Retrieve ABAP transaction details.                | `transaction_name` (string): Name of the ABAP transaction.         | `@tool GetTransaction transaction_name=ZMY_TRANSACTION`    |
-| `GetBehaviorDefinition` | Retrieve RAP Behavior Definition (BDEF) source. Requires ~NW 7.54 / S/4HANA. | `behavior_definition_name` (string): Name of the RAP Behavior Definition. | `@tool GetBehaviorDefinition behavior_definition_name=ZMY_ENTITY` |
-| `GetServiceDefinition`  | Retrieve RAP Service Definition (SRVD) source. Requires ~NW 7.54 / S/4HANA.  | `service_definition_name` (string): Name of the RAP Service Definition.   | `@tool GetServiceDefinition service_definition_name=ZMY_SERVICE`  |
+When `--mcp=<destination>` is specified, automatic fallback loading of `./.env` is skipped.
 
+**Examples:**
+```bash
+# Use auth-broker with file-based session storage (persists tokens)
+mcp-abap-adt --auth-broker --unsafe
 
+# Use auth-broker with in-memory session storage (default, secure)
+mcp-abap-adt --auth-broker
 
-<a href="https://glama.ai/mcp/servers/gwkh12xlu7">
-  <img width="380" height="200" src="https://glama.ai/mcp/servers/gwkh12xlu7/badge" alt="ABAP ADT MCP server" />
-</a>
+# Custom path for service keys and sessions
+mcp-abap-adt --auth-broker --auth-broker-path=~/prj/tmp/ --unsafe
+```
+
+See [Client Configuration](docs/user-guide/CLIENT_CONFIGURATION.md) for complete configuration options.
+
+### Handler logging switches
+- `AUTH_LOG_LEVEL=error|warn|info|debug` — sets base log level for handler logger; `DEBUG_AUTH_LOG=true` also enables `debug`.
+- `HANDLER_LOG_SILENT=true` — fully disables handler logging.
+- `DEBUG_CONNECTORS=true` — verbose connection logging in high-level handlers.
+- `DEBUG_HANDLERS=true` — enables verbose logs for selected read-only/system handlers.
+
+## Development
+
+### Testing
+```bash
+npm test
+```
+
+#### Test logging switches
+- `TEST_LOG_LEVEL=error|warn|info|debug` — controls test logger verbosity (DEBUG_TESTS/DEBUG_ADT_TESTS/DEBUG_CONNECTORS force `debug`).
+- `TEST_LOG_FILE=/tmp/adt-tests.log` — writes test logs to a file (best-effort).
+- `TEST_LOG_SILENT=true` — disables test logging pipeline (console output muted).
+- `TEST_LOG_COLOR=true` — adds colored/prefixed tags to test log lines.
+- All `console.*` in tests are routed through the test logger with a `[test]` prefix.
+
+### Building
+```bash
+npm run build
+```
+
+### Developer Tools
+```bash
+# Generate tool documentation
+npm run docs:tools
+
+# See tools/README.md for more developer utilities
+```
+
+## Contributors
+
+Thank you to all contributors! See [CONTRIBUTORS.md](CONTRIBUTORS.md) for the complete list.
+
+---
+
+**Acknowledgment**: This project was originally inspired by [mario-andreschak/mcp-abap-adt](https://github.com/mario-andreschak/mcp-abap-adt). We started with the core concept and then evolved it into an independent project with our own architecture and features.

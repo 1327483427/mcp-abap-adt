@@ -1,0 +1,497 @@
+import { createRequire } from 'node:module';
+import type { AuthBroker } from '@mcp-abap-adt/auth-broker';
+import type { AbapConnection } from '@mcp-abap-adt/connection';
+import type { Logger } from '@mcp-abap-adt/logger';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { HandlerContext } from '../handlers/interfaces.js';
+import { createConnection } from '../lib/connectionFactory.js';
+import {
+  getOrCreatePooledConnection,
+  type PooledConnection,
+} from '../lib/connectionPool.js';
+import type {
+  IHandlersRegistry,
+  SapEnvironment,
+} from '../lib/handlers/interfaces.js';
+import { CompositeHandlersRegistry } from '../lib/handlers/registry/CompositeHandlersRegistry.js';
+import { jsonSchemaToZod } from '../lib/handlers/utils/schemaUtils.js';
+import { getRequestScope } from '../lib/requestScope.js';
+import {
+  extractSapConnectionFromHeaders,
+  readRfcEnvOverrides,
+  type SapConfigEx,
+} from '../lib/sapConfigEx.js';
+import {
+  resetSystemContextCache,
+  resolveSystemContext,
+} from '../lib/systemContext.js';
+import { registerAuthBroker } from '../lib/utils.js';
+import type { ConnectionContext } from './ConnectionContext.js';
+
+/**
+ * Base MCP Server class that extends SDK McpServer
+ * Manages connection context and provides connection injection for handlers
+ */
+export abstract class BaseMcpServer extends McpServer {
+  /**
+   * Logger used for handler context
+   */
+  protected readonly logger: Logger;
+
+  /**
+   * Connection context (set per request for SSE/HTTP, once for stdio)
+   */
+  protected connectionContext: ConnectionContext | null = null;
+
+  /**
+   * Auth broker for token and service key management
+   */
+  protected authBroker?: AuthBroker;
+
+  /**
+   * Cached connection for stdio mode (created once, reused for all requests)
+   */
+  private cachedConnection: PooledConnection | null = null;
+
+  constructor(options: { name: string; version?: string; logger?: Logger }) {
+    super({ name: options.name, version: options.version ?? '1.0.0' });
+    this.logger = options.logger ?? getDefaultLogger();
+  }
+
+  /**
+   * Sets connection context using auth broker
+   * For stdio: called once on startup
+   * For SSE/HTTP: called per-request
+   */
+  protected async setConnectionContext(
+    destination: string,
+    authBroker: AuthBroker,
+  ): Promise<void> {
+    this.authBroker = authBroker;
+    // Register broker so destination-aware connections can refresh tokens
+    registerAuthBroker(destination, authBroker);
+
+    this.logger.debug(
+      `[BaseMcpServer] Getting connection config for destination: ${destination}`,
+    );
+
+    // Get connection parameters from broker
+    // AuthBroker.getConnectionConfig() automatically checks session store first, then service key store
+    const connectionConfig = await authBroker.getConnectionConfig(destination);
+
+    this.logger.debug(`[BaseMcpServer] Connection config result:`, {
+      found: !!connectionConfig,
+      destination,
+      hasServiceUrl: !!connectionConfig?.serviceUrl,
+    });
+
+    if (!connectionConfig) {
+      throw new Error(
+        `Connection config not found for destination: ${destination}`,
+      );
+    }
+
+    // Try to get fresh token from broker
+    // If broker can't refresh (no UAA credentials), use existing token from connectionConfig
+    let freshToken: string | undefined;
+    let tokenError: unknown;
+    try {
+      freshToken = await authBroker.getToken(destination);
+    } catch (error) {
+      // Broker can't provide/refresh token (e.g., no UAA credentials for .env-only setup)
+      // Use existing token from connectionConfig - user is responsible for token management
+      this.logger.debug(
+        `Broker can't refresh token, using existing token from session: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      tokenError = error;
+      freshToken = connectionConfig.authorizationToken;
+    }
+    const tokenToUse = freshToken || connectionConfig.authorizationToken || '';
+
+    // Determine auth type from connection config
+    const authType =
+      connectionConfig.authType ||
+      (connectionConfig.username && connectionConfig.password
+        ? 'basic'
+        : 'jwt');
+
+    if (authType === 'jwt' && !tokenToUse) {
+      const reason =
+        tokenError instanceof Error ? tokenError.message : String(tokenError);
+      throw new Error(
+        `JWT token is missing for destination "${destination}". ${reason ? `Token provider error: ${reason}. ` : ''}Provide a valid session token (or refresh token) for this destination, or use --env-path with SAP_JWT_TOKEN.`,
+      );
+    }
+
+    // Connection type from env (http or rfc) — not stored in broker/session
+    const connectionType =
+      process.env.SAP_CONNECTION_TYPE?.trim().toLowerCase() === 'rfc'
+        ? ('rfc' as const)
+        : undefined;
+
+    if (connectionType === 'rfc' && authType !== 'basic') {
+      throw new Error(
+        'RFC connections support basic authentication only. SAP_CONNECTION_TYPE=rfc cannot be combined with JWT/SAML auth for this destination. Use basic authentication or set SAP_CONNECTION_TYPE=http.',
+      );
+    }
+
+    // RFC routing overrides from env (SAP_SAPROUTER/SAP_SYSNR/SAP_MSHOST/
+    // SAP_R3NAME/SAP_GROUP) — applied to rfc connections only
+    const rfcEnvOverrides =
+      connectionType === 'rfc' ? readRfcEnvOverrides() : {};
+
+    // Resolve masterSystem/responsible early so handlers get proper context
+    // Create a temporary connection to call getSystemInformation
+    let masterSystem: string | undefined;
+    let responsible: string | undefined;
+    let tempConn: PooledConnection | undefined;
+    try {
+      const tempParams: SapConfigEx =
+        authType === 'jwt'
+          ? {
+              url: connectionConfig.serviceUrl || '',
+              authType: 'jwt' as const,
+              jwtToken: tokenToUse,
+              client: connectionConfig.sapClient || '',
+            }
+          : {
+              url: connectionConfig.serviceUrl || '',
+              authType: 'basic' as const,
+              username: connectionConfig.username || '',
+              password: connectionConfig.password || '',
+              client: connectionConfig.sapClient || '',
+              ...(connectionType === 'rfc' && {
+                connectionType: 'rfc' as const,
+                ...rfcEnvOverrides,
+              }),
+            };
+      tempConn = createConnection(tempParams);
+      // RFC connections must be opened explicitly before the first request;
+      // HTTP connections stay lazy (first makeAdtRequest logs in as before).
+      if (
+        connectionType === 'rfc' &&
+        typeof (tempConn as any).connect === 'function'
+      ) {
+        await (tempConn as any).connect();
+      }
+      const systemCtx = await resolveSystemContext(tempConn);
+      masterSystem = systemCtx.masterSystem;
+      responsible = systemCtx.responsible;
+      // Use client from system info as fallback when not in .env (cloud systems)
+      if (!connectionConfig.sapClient && systemCtx.client) {
+        connectionConfig.sapClient = systemCtx.client;
+      }
+      this.logger.debug(
+        `[BaseMcpServer] Resolved systemContext: masterSystem=${masterSystem}, responsible=${responsible}, client=${systemCtx.client || '(none)'}`,
+      );
+    } catch (error) {
+      this.logger.debug(
+        `[BaseMcpServer] Could not resolve systemContext: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    } finally {
+      // Release the temporary RFC session (ABAP sessions are a scarce
+      // resource); HTTP temp connections keep their old lazy lifecycle.
+      if (connectionType === 'rfc') {
+        try {
+          await (tempConn as any)?.close?.();
+        } catch {
+          // best effort
+        }
+      }
+    }
+
+    this.connectionContext = {
+      sessionId: destination,
+      connectionParams:
+        authType === 'basic'
+          ? {
+              url: connectionConfig.serviceUrl || '',
+              authType: 'basic',
+              username: connectionConfig.username || '',
+              password: connectionConfig.password || '',
+              client: connectionConfig.sapClient || '',
+              ...(connectionType === 'rfc' && {
+                connectionType: 'rfc' as const,
+                ...rfcEnvOverrides,
+              }),
+            }
+          : {
+              url: connectionConfig.serviceUrl || '',
+              authType: 'jwt',
+              jwtToken: tokenToUse, // broker keeps it fresh
+              client: connectionConfig.sapClient || '',
+            },
+      metadata: {
+        destination,
+        masterSystem,
+        responsible,
+      },
+    };
+  }
+
+  /**
+   * Sets connection context from HTTP headers (direct SAP connection, no broker)
+   * Used when x-sap-url + auth headers are provided.
+   * Parsing and validation live in extractSapConnectionFromHeaders (single
+   * source of truth, also used for per-request system keys).
+   */
+  protected setConnectionContextFromHeaders(
+    headers: Record<string, string | string[] | undefined>,
+  ): void {
+    const { params, metadata } = extractSapConnectionFromHeaders(headers);
+    this.connectionContext = {
+      sessionId: params.authType === 'jwt' ? 'direct-jwt' : 'direct-basic',
+      connectionParams: params,
+      metadata,
+    };
+  }
+
+  /**
+   * Gets current connection context
+   */
+  protected getConnectionContext(): ConnectionContext | null {
+    return this.connectionContext;
+  }
+
+  /**
+   * Gets ABAP connection from connection context
+   * Creates connection using connectionParams from context
+   * Automatically refreshes token via AuthBroker if available (inside makeAdtRequest)
+   * For stdio mode: caches connection and reuses it for all requests (like v1)
+   * For SSE/HTTP: acquires from the connection pool (keyed by system+credentials+routing)
+   */
+  protected async getConnection(): Promise<PooledConnection> {
+    if (!this.connectionContext?.connectionParams) {
+      throw new Error(
+        'Connection context not set. Call setConnectionContext() first.',
+      );
+    }
+
+    const destination = this.connectionContext.metadata?.destination as
+      | string
+      | undefined;
+    const sessionId = this.connectionContext.sessionId;
+
+    // For stdio mode: cache connection and reuse it (like v1)
+    // This prevents creating new connection on each request, which would trigger browser auth
+    // Check if we have cached connection with same sessionId (stdio uses destination as sessionId)
+    if (destination && this.cachedConnection && sessionId === destination) {
+      // Reuse cached connection for stdio mode
+      return this.cachedConnection;
+    }
+
+    // For non-stdio connections, reset system context cache so each request
+    // resolves fresh (different requests may target different systems).
+    // Inside a request scope (HTTP/SSE per-request isolation) the system
+    // context is partitioned per scope — no global reset needed there.
+    const isStdio = destination && sessionId === destination;
+    if (!isStdio && !getRequestScope()) {
+      resetSystemContextCache();
+    }
+
+    // Create tokenRefresher from AuthBroker for automatic JWT token refresh on 401
+    let tokenRefresher: any;
+    if (
+      destination &&
+      this.authBroker &&
+      this.connectionContext.connectionParams.authType === 'jwt' &&
+      typeof (this.authBroker as any).createTokenRefresher === 'function'
+    ) {
+      tokenRefresher = (this.authBroker as any).createTokenRefresher(
+        destination,
+      );
+    }
+
+    // Pooled acquisition: reuses a live connection for the same
+    // system+credentials+routing. The pool creates and connects the entry:
+    // RFC needs connect() for the stateful session; HTTP needs it because
+    // some SAP systems reject the very first request (403) without cookies.
+    const connection = await getOrCreatePooledConnection(
+      this.connectionContext.connectionParams,
+      { logger: this.logger, tokenRefresher },
+    );
+
+    // Build overrides from metadata (HTTP headers)
+    const metadata = this.connectionContext?.metadata || {};
+    const masterSystem = metadata.masterSystem as string | undefined;
+    const responsible = metadata.responsible as string | undefined;
+    const overrides =
+      masterSystem || responsible ? { masterSystem, responsible } : undefined;
+
+    // Resolve system context (masterSystem/responsible) once per connection
+    await resolveSystemContext(connection, overrides);
+
+    // Cache connection for stdio mode (when sessionId === destination, it's stdio)
+    // SSE/HTTP modes use different sessionId per request, so caching won't interfere
+    if (destination && sessionId === destination) {
+      this.cachedConnection = connection;
+    }
+
+    return connection;
+  }
+
+  /**
+   * Registers handlers from registry
+   * Wraps handlers to inject connection as first parameter
+   *
+   * Handler signature: (connection: AbapConnection, args: any) => Promise<any>
+   * Registered as: (args: any) => handler(getConnection(), args)
+   *
+   * This ensures connection is injected but NOT exposed in MCP tool signature
+   */
+  protected registerHandlers(handlersRegistry: IHandlersRegistry): void {
+    // Get handler groups from registry
+    if (handlersRegistry instanceof CompositeHandlersRegistry) {
+      const groups = handlersRegistry.getHandlerGroups();
+
+      for (const group of groups) {
+        const handlers = group.getHandlers();
+        for (const entry of handlers) {
+          // Wrap handler to inject connection from context
+          // Original handler: (context: HandlerContext, args: any) => Promise<any>
+          type HandlerFnWithContext = (
+            context: HandlerContext,
+            args: unknown,
+          ) => Promise<unknown>;
+          type HandlerFnArgsOnly = (args: unknown) => Promise<unknown>;
+
+          const wrappedHandler = async (args: unknown) => {
+            // Get connection from context (this.connectionContext)
+            // Token will be automatically refreshed via AuthBroker if needed
+            const context: HandlerContext = {
+              connection: await this.getConnection(),
+              logger: this.logger,
+            };
+
+            // If handler expects context+args (preferred), pass both.
+            // Otherwise, update group context and call with args only for backward compatibility.
+            // NOTE: Always await the handler result to ensure we get the resolved value for normalization
+            let handlerPromise: Promise<unknown>;
+            if ((entry.handler as HandlerFnWithContext).length >= 2) {
+              handlerPromise = (entry.handler as HandlerFnWithContext)(
+                context,
+                args,
+              );
+            } else {
+              try {
+                const contextAwareGroup = group as Partial<{
+                  setContext: (ctx: HandlerContext) => void;
+                  context: HandlerContext;
+                }>;
+                if (typeof contextAwareGroup.setContext === 'function') {
+                  contextAwareGroup.setContext(context);
+                } else {
+                  contextAwareGroup.context = context;
+                }
+              } catch {
+                // ignore if group doesn't expose context setter
+              }
+              handlerPromise = (entry.handler as HandlerFnArgsOnly)(args);
+            }
+
+            const result = await handlerPromise;
+
+            // Handle errors: if handler returns isError, throw McpError
+            type ContentItem = {
+              type?: string;
+              json?: unknown;
+              text?: unknown;
+            };
+            type ToolResult = {
+              isError?: boolean;
+              content?: ContentItem[];
+            };
+
+            if ((result as ToolResult | undefined)?.isError) {
+              const { ErrorCode, McpError } = await import(
+                '@modelcontextprotocol/sdk/types.js'
+              );
+              const errorText =
+                ((result as ToolResult | undefined)?.content || [])
+                  .map((item) => {
+                    if (item?.type === 'json' && item.json !== undefined) {
+                      return JSON.stringify(item.json);
+                    }
+                    return item?.text !== undefined
+                      ? String(item.text)
+                      : String(item);
+                  })
+                  .join('\n') || 'Unknown error';
+              throw new McpError(ErrorCode.InternalError, errorText);
+            }
+
+            // Normalize content: SDK expects text/image/audio/resource, convert custom json to text
+            const content = (
+              (result as ToolResult | undefined)?.content || []
+            ).map((item) => {
+              if (item?.type === 'json' && item.json !== undefined) {
+                return {
+                  type: 'text' as const,
+                  text: JSON.stringify(item.json),
+                };
+              }
+              // Ensure all items have proper text type structure
+              return {
+                type: 'text' as const,
+                text:
+                  item?.text !== undefined
+                    ? String(item.text)
+                    : String(item || ''),
+              };
+            });
+
+            return { content };
+          };
+
+          // Convert JSON Schema to Zod if needed, otherwise pass as-is
+          const zodSchema =
+            entry.toolDefinition.inputSchema &&
+            typeof entry.toolDefinition.inputSchema === 'object' &&
+            entry.toolDefinition.inputSchema.type === 'object' &&
+            entry.toolDefinition.inputSchema.properties
+              ? jsonSchemaToZod(entry.toolDefinition.inputSchema)
+              : entry.toolDefinition.inputSchema;
+
+          // Skip tools not available in the current SAP environment
+          const availableIn = entry.toolDefinition.available_in;
+          if (availableIn && availableIn.length > 0) {
+            const envType = process.env.SAP_SYSTEM_TYPE?.toLowerCase();
+            const currentEnv: SapEnvironment =
+              envType === 'legacy'
+                ? 'legacy'
+                : envType === 'cloud'
+                  ? 'cloud'
+                  : 'onprem';
+            if (!availableIn.includes(currentEnv)) {
+              this.logger.debug(
+                `[BaseMcpServer] Skipping tool ${entry.toolDefinition.name}: available_in=${JSON.stringify(availableIn)}, currentEnv=${currentEnv}, SAP_SYSTEM_TYPE=${envType || '(not set, default: onprem)'}`,
+              );
+              continue;
+            }
+          }
+
+          // Register wrapped handler via SDK registerTool
+          // Note: connection is NOT part of MCP tool signature
+          this.registerTool(
+            entry.toolDefinition.name,
+            {
+              description: entry.toolDefinition.description,
+              inputSchema: zodSchema,
+            },
+            wrappedHandler,
+          );
+        }
+      }
+    } else {
+      // Fallback: use registerAllTools directly (handlers won't have connection injected)
+      // This should not happen in normal flow
+      handlersRegistry.registerAllTools(this);
+    }
+  }
+}
+
+function getDefaultLogger(): Logger {
+  const require = createRequire(__filename);
+  const mod = require('@mcp-abap-adt/logger');
+  return mod.defaultLogger ?? new mod.DefaultLogger();
+}
