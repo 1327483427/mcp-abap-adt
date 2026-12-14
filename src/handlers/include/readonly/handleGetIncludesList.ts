@@ -3,7 +3,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { ErrorCode, McpError, return_error } from '../../../lib/utils';
 import { writeResultToFile } from '../../../lib/writeResultToFile';
 export const TOOL_DEFINITION = {
-  name: '获取Include列表',
+  name: 'GetIncludesList',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description:
     '【只读】递归发现并列出 ABAP 程序或 Include 内的所有包含文件（Include）。',

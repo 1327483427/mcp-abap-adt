@@ -13,7 +13,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建CDS单元测试',
+  name: 'CreateCdsUnitTest',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '在 SAP 系统中创建新的 CDS 单元测试。',
   inputSchema: {

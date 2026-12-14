@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建类低级',
+  name: 'CreateClassLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description:
     '【低级】在 SAP 系统中创建新的 ABAP 类。创建处于初始状态的类对象。',

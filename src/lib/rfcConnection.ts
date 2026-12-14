@@ -131,7 +131,7 @@ export function buildRfcParamsEx(config: SapConfigEx): RfcConnectionParameters {
     client: config.client || '000',
     user: config.username || '',
     passwd: config.password || '',
-    lang: process.env.SAP_LANGUAGE?.trim() || 'EN',
+    lang: config.language?.trim() || process.env.SAP_LANGUAGE?.trim() || 'EN',
   };
   if (config.saprouter) {
     params.saprouter = config.saprouter;

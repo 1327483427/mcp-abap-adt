@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新元数据扩展低级',
+  name: 'UpdateMetadataExtensionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】更新 ABAP 元数据扩展（DDLX）的定义。',
   inputSchema: {

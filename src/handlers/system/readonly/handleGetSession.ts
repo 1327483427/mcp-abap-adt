@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取会话',
+  name: 'GetSession',
   available_in: ['onprem', 'cloud'] as const,
   description:
     '【只读】获取新的会话 ID 和当前会话状态（cookies、CSRF token），用于在多个 ADT 操作之间维持同一会话和锁句柄。',

@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除接口低级',
+  name: 'DeleteInterfaceLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】删除 ABAP 接口。',
   inputSchema: {

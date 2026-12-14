@@ -15,7 +15,7 @@ import {
 import { validateTransportRequest } from '../../../utils/transportValidation.js';
 
 export const TOOL_DEFINITION = {
-  name: '创建视图',
+  name: 'CreateView',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '在 SAP 系统中创建新的 ABAP 视图。',
   inputSchema: {

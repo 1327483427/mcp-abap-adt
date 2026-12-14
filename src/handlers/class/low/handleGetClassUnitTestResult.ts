@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取类单元测试结果低级',
+  name: 'GetClassUnitTestResultLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】获取 ABAP 类单元测试的执行结果。',
   inputSchema: {

@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新接口低级',
+  name: 'UpdateInterfaceLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】更新 ABAP 接口的源代码。',
   inputSchema: {

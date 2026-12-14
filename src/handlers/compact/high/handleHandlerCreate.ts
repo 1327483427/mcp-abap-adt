@@ -4,7 +4,7 @@ import { routeCompactOperation } from './compactRouter';
 import { compactCreateSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器创建',
+  name: 'HandlerCreate',
   available_in: ['onprem', 'cloud'] as const,
   description: '创建操作。创建指定类型的 ABAP 对象。',
   inputSchema: compactCreateSchema,

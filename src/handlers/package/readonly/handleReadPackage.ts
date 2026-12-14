@@ -7,7 +7,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '读取包',
+  name: 'ReadPackage',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description:
     '【只读】通过 ADT API 读取 ABAP 包的元数据（描述、负责人类、创建日期等）。',

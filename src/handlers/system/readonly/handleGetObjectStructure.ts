@@ -6,7 +6,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { createAdtClient } from '../../../lib/clients';
 import type { HandlerContext } from '../../../lib/handlers/interfaces';
 export const TOOL_DEFINITION = {
-  name: '获取对象结构',
+  name: 'GetObjectStructure',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 ABAP 对象的结构信息。',
   inputSchema: {

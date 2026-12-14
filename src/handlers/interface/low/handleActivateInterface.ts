@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活接口低级',
+  name: 'ActivateInterfaceLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】激活 ABAP 接口。',
   inputSchema: {

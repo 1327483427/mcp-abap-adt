@@ -4,7 +4,7 @@ import { routeCompactOperation } from './compactRouter';
 import { compactDeleteSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器删除',
+  name: 'HandlerDelete',
   available_in: ['onprem', 'cloud'] as const,
   description: '删除操作。删除指定的 ABAP 对象。',
   inputSchema: compactDeleteSchema,

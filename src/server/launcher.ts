@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import * as dotenv from 'dotenv';
 import { AuthBrokerFactory } from '../lib/auth/index.js';
 import { ServerConfigManager } from '../lib/config/index.js';
+import { loadLocalDestinations } from '../lib/config/localDestinations.js';
 import {
   CompactHandlersGroup,
   HighLevelHandlersGroup,
@@ -202,7 +203,13 @@ async function main() {
   // Use ServerConfigManager for all config parsing
   const configManager = new ServerConfigManager();
   const config = await configManager.getConfig();
-  hydrateSystemContextFromEnvFile(config.envFile);
+  if (config.destinationsDir && config.transport !== 'http') {
+    throw new Error('--destinations-dir requires --transport=http');
+  }
+  const localDestinations = config.destinationsDir
+    ? loadLocalDestinations(config.destinationsDir)
+    : undefined;
+  if (!localDestinations) hydrateSystemContextFromEnvFile(config.envFile);
 
   // Default to on-premise mode unless explicitly configured otherwise.
   // This project targets on-prem SAP systems (cloud/BTP flows remain
@@ -250,7 +257,7 @@ async function main() {
   const authBrokerFactory = new AuthBrokerFactory(brokerConfig);
 
   // Initialize default broker (important for .env file support)
-  await authBrokerFactory.initializeDefaultBroker();
+  if (!localDestinations) await authBrokerFactory.initializeDefaultBroker();
 
   // Display auth configuration at startup (always show for transparency)
   const defaultBroker = authBrokerFactory.getDefaultBroker();
@@ -304,7 +311,7 @@ async function main() {
         `[MCP] Warning: Could not display auth config: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-  } else if (config.envFile || config.mcpDestination) {
+  } else if (!localDestinations && (config.envFile || config.mcpDestination)) {
     // Broker not created but config was expected
     console.error(
       `[MCP] Warning: Auth broker not initialized. Config source: ${config.envFile || config.mcpDestination}`,
@@ -380,6 +387,7 @@ async function main() {
 
   // http
   const server = new StreamableHttpServer(handlersRegistry, authBrokerFactory, {
+    localDestinations,
     host: config.host,
     port: config.port,
     enableJsonResponse: config.httpJsonResponse,

@@ -15,7 +15,7 @@ import {
   return_response,
 } from '../../../lib/utils';
 export const TOOL_DEFINITION = {
-  name: '检查函数组低级',
+  name: 'CheckFunctionGroupLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】检查 ABAP 函数组的语法和一致性。',
   inputSchema: {

@@ -4,7 +4,7 @@ import { return_error, return_response } from '../../../lib/utils';
 import { parseServiceBindingPayload } from './serviceBindingPayloadUtils';
 
 export const TOOL_DEFINITION = {
-  name: '验证服务绑定',
+  name: 'ValidateServiceBinding',
   available_in: ['onprem', 'cloud'] as const,
   description: '验证 OData 服务绑定的配置是否合法。',
   inputSchema: {

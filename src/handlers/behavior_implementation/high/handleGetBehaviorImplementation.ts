@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取行为实现',
+  name: 'GetBehaviorImplementation',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取 ABAP 行为实现的完整信息（包含源代码和元数据）。',
   inputSchema: {

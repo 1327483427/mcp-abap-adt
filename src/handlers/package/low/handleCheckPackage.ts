@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '检查包低级',
+  name: 'CheckPackageLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】检查 ABAP 开发包的一致性。',
   inputSchema: {

@@ -4,7 +4,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { ErrorCode, McpError } from '../../../lib/utils';
 import { writeResultToFile } from '../../../lib/writeResultToFile';
 export const TOOL_DEFINITION = {
-  name: '执行SQL查询',
+  name: 'GetSqlQuery',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】在 SAP 系统中执行 SQL 查询并返回结果。',
   inputSchema: {

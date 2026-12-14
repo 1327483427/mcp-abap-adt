@@ -10,7 +10,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { return_error, return_response } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取虚拟文件夹低级',
+  name: 'GetVirtualFoldersLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】获取 SAP 系统中的虚拟文件夹列表。',
   inputSchema: {

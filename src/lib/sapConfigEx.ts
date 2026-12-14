@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import type { SapConfig } from '@mcp-abap-adt/connection';
 
 export interface SapConfigEx extends SapConfig {
+  language?: string;
   /** Saprouter string, e.g. /H/router-host/S/3299/H/target-host/S/3200 (applies to both modes) */
   saprouter?: string;
   /** Direct-mode system number; overrides the URL port 80XX → XX derivation */
@@ -70,8 +71,9 @@ function getHeader(
  */
 function mergeRfcFields(
   headerValues: Partial<Record<RfcEnvKey, string>>,
+  useEnvironment = true,
 ): Partial<SapConfigEx> {
-  const envValues = readRfcEnvOverrides();
+  const envValues = useEnvironment ? readRfcEnvOverrides() : {};
   const merged: Partial<SapConfigEx> = {};
   for (const key of Object.keys(RFC_ENV_KEYS) as RfcEnvKey[]) {
     const value = headerValues[key] ?? envValues[key];
@@ -116,6 +118,7 @@ function validateRfcFields(fields: Partial<SapConfigEx>): void {
  */
 export function extractSapConnectionFromHeaders(
   headers: Record<string, string | string[] | undefined>,
+  useEnvironment = true,
 ): { params: SapConfigEx; metadata: SapConnectionMetadata } {
   const url = getHeader(headers, 'x-sap-url');
   const jwtToken = getHeader(headers, 'x-sap-jwt-token');
@@ -124,6 +127,7 @@ export function extractSapConnectionFromHeaders(
   const client = getHeader(headers, 'x-sap-client') || '';
   const masterSystem = getHeader(headers, 'x-sap-master-system');
   const responsible = getHeader(headers, 'x-sap-responsible');
+  const language = getHeader(headers, 'x-sap-language');
 
   if (!url) {
     throw new Error('x-sap-url header is required for direct SAP connection');
@@ -140,7 +144,8 @@ export function extractSapConnectionFromHeaders(
   )?.toLowerCase();
   const isRfc =
     connectionTypeHeader === 'rfc' ||
-    (!connectionTypeHeader &&
+    (useEnvironment &&
+      !connectionTypeHeader &&
       process.env.SAP_CONNECTION_TYPE?.trim().toLowerCase() === 'rfc');
 
   if (
@@ -171,7 +176,7 @@ export function extractSapConnectionFromHeaders(
     );
   }
 
-  const rfcFields = mergeRfcFields(routerHeaders);
+  const rfcFields = mergeRfcFields(routerHeaders, useEnvironment);
   if (isRfc) {
     validateRfcFields(rfcFields);
   }
@@ -187,6 +192,7 @@ export function extractSapConnectionFromHeaders(
       authType: 'jwt',
       jwtToken,
       client,
+      ...(language && { language }),
     };
     return { params, metadata };
   }
@@ -198,6 +204,7 @@ export function extractSapConnectionFromHeaders(
       username,
       password,
       client,
+      ...(language && { language }),
       ...(isRfc && { connectionType: 'rfc' as const, ...rfcFields }),
     };
     return { params, metadata };
@@ -208,9 +215,9 @@ export function extractSapConnectionFromHeaders(
   );
 }
 
-function tokenPreview(token: string | undefined): string | null {
+function secretFingerprint(token: string | undefined): string | null {
   if (!token) return null;
-  return `${token.length}:${token.slice(0, 4)}..${token.slice(-2)}`;
+  return createHash('sha256').update(token).digest('hex');
 }
 
 /**
@@ -218,18 +225,19 @@ function tokenPreview(token: string | undefined): string | null {
  *
  * Cannot reuse sapConfigSignature from the connection package: it omits
  * connectionType and the RFC routing fields, which must distinguish pool
- * entries. Password and tokens are reduced to previews — the key is safe
+ * entries. Password and tokens are hashed before inclusion — the key is safe
  * to log.
  */
 export function buildPoolKey(config: SapConfigEx): string {
   const fingerprint = {
     url: config.url,
     client: config.client || '',
+    language: config.language,
     authType: config.authType,
     username: config.username || '',
-    password: tokenPreview(config.password),
-    jwtToken: tokenPreview(config.jwtToken),
-    refreshToken: tokenPreview(config.refreshToken),
+    password: secretFingerprint(config.password),
+    jwtToken: secretFingerprint(config.jwtToken),
+    refreshToken: secretFingerprint(config.refreshToken),
     connectionType: config.connectionType,
     saprouter: config.saprouter,
     sysnr: config.sysnr,

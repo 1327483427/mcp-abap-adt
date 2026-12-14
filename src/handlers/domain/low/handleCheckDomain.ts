@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '检查域低级',
+  name: 'CheckDomainLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】检查 ABAP 域的语法和一致性。',
   inputSchema: {

@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '解锁类测试类低级',
+  name: 'UnlockClassTestClassesLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】解锁 ABAP 类的测试类，释放修改锁。',
   inputSchema: {

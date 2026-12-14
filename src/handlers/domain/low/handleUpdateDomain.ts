@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新域低级',
+  name: 'UpdateDomainLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】更新 ABAP 域的定义。',
   inputSchema: {

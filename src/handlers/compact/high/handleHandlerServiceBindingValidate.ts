@@ -3,7 +3,7 @@ import { handleValidateServiceBinding } from '../../service_binding/high/handleV
 import { compactServiceBindingValidateSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器服务绑定验证',
+  name: 'HandlerServiceBindingValidate',
   available_in: ['onprem', 'cloud'] as const,
   description: '验证 OData 服务绑定的配置是否合法。',
   inputSchema: compactServiceBindingValidateSchema,

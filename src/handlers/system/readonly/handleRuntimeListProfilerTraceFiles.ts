@@ -4,7 +4,7 @@ import { return_error, return_response } from '../../../lib/utils';
 import { parseRuntimePayloadToJson } from './runtimePayloadParser';
 
 export const TOOL_DEFINITION = {
-  name: '列出性能跟踪文件',
+  name: 'RuntimeListProfilerTraceFiles',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】列出 SAP 系统中的性能分析跟踪文件列表。',
   inputSchema: {

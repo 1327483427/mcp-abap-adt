@@ -10,7 +10,7 @@ type DesiredPublicationStateInput = 'published' | 'unpublished' | 'unchanged';
 type ServiceTypeInput = 'ODataV2' | 'ODataV4';
 
 export const TOOL_DEFINITION = {
-  name: '更新服务绑定',
+  name: 'UpdateServiceBinding',
   available_in: ['onprem', 'cloud'] as const,
   description: '更新 OData 服务绑定的配置。',
   inputSchema: {

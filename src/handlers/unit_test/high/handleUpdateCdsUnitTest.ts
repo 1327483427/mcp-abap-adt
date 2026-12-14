@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新CDS单元测试',
+  name: 'UpdateCdsUnitTest',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '更新 CDS 单元测试的源代码。',
   inputSchema: {

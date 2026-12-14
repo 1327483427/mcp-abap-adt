@@ -5,9 +5,10 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import express, { type Request, type Response } from 'express';
 import type { AuthBrokerFactory } from '../lib/auth/index.js';
 import type { TlsConfig } from '../lib/config/IServerConfig.js';
+import type { LocalDestination } from '../lib/config/localDestinations.js';
 import { noopLogger } from '../lib/handlerLogger.js';
 import type { IHandlersRegistry } from '../lib/handlers/interfaces.js';
-import { runWithRequestScope } from '../lib/requestScope.js';
+import { getRequestScope, runWithRequestScope } from '../lib/requestScope.js';
 import {
   buildPoolKey,
   extractSapConnectionFromHeaders,
@@ -69,6 +70,7 @@ export interface StreamableHttpServerOptions {
    * @default false
    */
   allowDestinationHeader?: boolean;
+  localDestinations?: ReadonlyMap<string, LocalDestination>;
 }
 
 /**
@@ -91,6 +93,8 @@ export class StreamableHttpServer extends BaseMcpServer {
   private standaloneServer?: HttpServer | HttpsServer;
   private readonly tls?: TlsConfig;
   private readonly allowDestinationHeader: boolean;
+  private readonly localDestinations?: ReadonlyMap<string, LocalDestination>;
+  private readonly configuredAliases?: string[];
   /** Per-destination lock to serialize token acquisition (prevents concurrent OAuth flows) */
   private readonly authLocks = new Map<string, Promise<void>>();
 
@@ -113,6 +117,10 @@ export class StreamableHttpServer extends BaseMcpServer {
     this.externalApp = opts?.app;
     this.tls = opts?.tls;
     this.allowDestinationHeader = opts?.allowDestinationHeader ?? false;
+    this.localDestinations = opts?.localDestinations;
+    this.configuredAliases = opts?.localDestinations
+      ? [...opts.localDestinations.keys()].sort()
+      : undefined;
     // Register handlers once for shared MCP server
     this.registerHandlers(this.handlersRegistry);
   }
@@ -144,14 +152,36 @@ export class StreamableHttpServer extends BaseMcpServer {
       }
 
       try {
+        const selection = this.selectLocalDestination(req);
+        if (selection?.error) {
+          res.status(400).json({
+            jsonrpc: '2.0',
+            id: mcpId ?? null,
+            error: { code: -32602, message: selection.error },
+          });
+          return;
+        }
+        const localDestination = selection?.destination;
         // Every request runs inside its own AsyncLocalStorage scope keyed by
         // the target SAP system, so systemContext and object-list caches are
         // isolated per system even under concurrent multi-project use.
         // Throws from invalid x-sap-* header combinations surface here → 500
         // with the parser's actionable message.
-        const scopeKey = this.resolveRequestSystemKey(req.headers);
+        const scopeKey = this.localDestinations
+          ? localDestination
+            ? `conn:${buildPoolKey(extractSapConnectionFromHeaders(localDestination.headers, false).params)}`
+            : 'catalog'
+          : this.resolveRequestSystemKey(req.headers);
         await runWithRequestScope(scopeKey, async () => {
-          const server = this.createPerRequestServer();
+          const scope = getRequestScope();
+          if (scope) scope.environment = selection?.environment;
+          const allowedDestinations = selection?.aliases?.map(
+            (alias) => this.localDestinations!.get(alias)!,
+          );
+          const server = this.createPerRequestServer(
+            allowedDestinations,
+            localDestination,
+          );
           let destination: string | undefined;
           let broker: Awaited<
             ReturnType<AuthBrokerFactory['getOrCreateAuthBroker']>
@@ -163,7 +193,13 @@ export class StreamableHttpServer extends BaseMcpServer {
               (req.headers['X-MCP-Destination'] as string | undefined))
             : undefined;
 
-          if (destinationHeader) {
+          if (this.localDestinations) {
+            if (localDestination && mcpMethod === 'tools/call') {
+              server.setConnectionContextFromHeadersPublic(
+                localDestination.headers,
+              );
+            }
+          } else if (destinationHeader) {
             destination = destinationHeader;
             broker =
               await this.authBrokerFactory.getOrCreateAuthBroker(destination);
@@ -261,6 +297,93 @@ export class StreamableHttpServer extends BaseMcpServer {
         }
       }
     };
+  }
+
+  private selectLocalDestination(req: Request):
+    | {
+        destination?: LocalDestination;
+        aliases?: string[];
+        environment?: LocalDestination['environment'];
+        error?: string;
+      }
+    | undefined {
+    const allowlist = req.headers['x-mcp-allowed-destinations'];
+    const destinations = this.localDestinations;
+    if (!destinations) {
+      return allowlist === undefined
+        ? undefined
+        : {
+            error:
+              'x-mcp-allowed-destinations requires a local destinations directory.',
+          };
+    }
+
+    const requestedAliases =
+      typeof allowlist === 'string'
+        ? allowlist.split(/[|,]/).map((alias) => alias.trim())
+        : [];
+    if (
+      allowlist !== undefined &&
+      (requestedAliases.length === 0 ||
+        requestedAliases.some((alias) => !destinations.has(alias)))
+    ) {
+      return {
+        error:
+          'x-mcp-allowed-destinations must contain only configured SAP aliases.',
+      };
+    }
+    const aliases =
+      allowlist === undefined
+        ? (this.configuredAliases ?? [])
+        : [...new Set(requestedAliases)];
+    const header = req.headers['x-mcp-destination'];
+    const allowed = aliases.join(' | ');
+    const requests = Array.isArray(req.body) ? req.body : [req.body];
+    const selections: unknown[] = header === undefined ? [] : [header];
+    for (const request of requests) {
+      if (request?.method !== 'tools/call') continue;
+      const argument = request.params?.arguments?.['x-mcp-destination'];
+      if (argument === undefined && header === undefined) {
+        return {
+          error: `Select a SAP destination with x-mcp-destination (${allowed}).`,
+        };
+      }
+      if (argument !== undefined) selections.push(argument);
+      if (
+        request.params &&
+        typeof request.params === 'object' &&
+        request.params.arguments === undefined
+      ) {
+        request.params.arguments = {};
+      }
+    }
+
+    let destination: LocalDestination | undefined;
+    for (const selection of selections) {
+      const selected =
+        typeof selection === 'string' && aliases.includes(selection)
+          ? destinations.get(selection)
+          : undefined;
+      if (!selected) {
+        return {
+          error: `x-mcp-destination must be one allowed alias (${allowed}).`,
+        };
+      }
+      if (destination && destination !== selected) {
+        return {
+          error:
+            'Conflicting x-mcp-destination values. Use one SAP destination per HTTP request.',
+        };
+      }
+      destination = selected;
+    }
+    const environments = new Set(
+      aliases.map((alias) => destinations.get(alias)?.environment),
+    );
+    const environment =
+      destination?.environment ??
+      (environments.size === 1 ? [...environments][0] : 'onprem');
+    return { destination, aliases, environment };
   }
 
   /**
@@ -393,7 +516,10 @@ export class StreamableHttpServer extends BaseMcpServer {
     return 'anonymous';
   }
 
-  private createPerRequestServer(): {
+  private createPerRequestServer(
+    localDestinations?: LocalDestination[],
+    selectedDestination?: LocalDestination,
+  ): {
     connect: BaseMcpServer['connect'];
     setConnectionContextPublic: (
       destination: string,
@@ -409,7 +535,13 @@ export class StreamableHttpServer extends BaseMcpServer {
         version: string,
         logger: Logger,
       ) {
-        super({ name: 'mcp-abap-adt', version, logger });
+        super({
+          name: 'mcp-abap-adt',
+          version,
+          logger,
+          localDestinations,
+          selectedDestination,
+        });
         this.registerHandlers(this.registry);
       }
 

@@ -5,7 +5,7 @@ import { handleRuntimeListDumps } from './handleRuntimeListDumps';
 import { parseRuntimePayloadToJson } from './runtimePayloadParser';
 
 export const TOOL_DEFINITION = {
-  name: '获取转储详情',
+  name: 'RuntimeGetDumpById',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】根据 ID 获取 ABAP 转储的详细信息。',
   inputSchema: {

@@ -12,7 +12,7 @@ import { getSystemContext } from '../../../lib/systemContext';
 import { return_error } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '列出传输请求',
+  name: 'ListTransports',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】列出 ABAP 系统中的传输请求列表。',
   inputSchema: {

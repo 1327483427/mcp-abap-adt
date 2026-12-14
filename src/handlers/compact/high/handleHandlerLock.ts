@@ -5,7 +5,7 @@ import type { CompactObjectType } from './compactObjectTypes';
 import { compactLockSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器锁定',
+  name: 'HandlerLock',
   available_in: ['onprem', 'cloud'] as const,
   description: '锁定操作。锁定指定的 ABAP 对象以便进行修改。',
   inputSchema: compactLockSchema,

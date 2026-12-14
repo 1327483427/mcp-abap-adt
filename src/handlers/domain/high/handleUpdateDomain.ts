@@ -21,7 +21,7 @@ import {
 import { validateTransportRequest } from '../../../utils/transportValidation.js';
 
 export const TOOL_DEFINITION = {
-  name: '更新域',
+  name: 'UpdateDomain',
   available_in: ['onprem', 'cloud'] as const,
   description: `Update an existing ABAP domain in SAP system.
 

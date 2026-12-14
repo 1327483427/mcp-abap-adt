@@ -3,7 +3,7 @@ import { XMLParser } from 'fast-xml-parser';
 import type { HandlerContext } from '../../../lib/handlers/interfaces';
 // import { createAdtClient } from '../../../lib/clients';
 export const TOOL_DEFINITION = {
-  name: '获取事务',
+  name: 'GetTransaction',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取当前 SAP GUI 事务代码信息。',
   inputSchema: {

@@ -5,7 +5,7 @@ import { ErrorCode, McpError } from '../../../lib/utils';
 import { parseSqlQueryXml } from '../../system/readonly/handleGetSqlQuery';
 
 export const TOOL_DEFINITION = {
-  name: '获取表内容',
+  name: 'GetTableContents',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 ABAP 表的内容（数据行）。',
   inputSchema: {

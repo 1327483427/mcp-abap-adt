@@ -17,7 +17,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证程序低级',
+  name: 'ValidateProgramLow',
   available_in: ['onprem', 'legacy'] as const,
   description: '【低级】验证 ABAP 程序的创建或更新是否合法。',
   inputSchema: {

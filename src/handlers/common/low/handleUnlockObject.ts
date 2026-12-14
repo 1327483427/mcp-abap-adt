@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '解锁对象低级',
+  name: 'UnlockObjectLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】通用解锁接口。解锁指定的 ABAP 对象，释放修改锁。',
   inputSchema: {

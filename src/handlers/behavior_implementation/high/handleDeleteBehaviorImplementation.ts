@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除行为实现',
+  name: 'DeleteBehaviorImplementation',
   available_in: ['onprem', 'cloud'] as const,
   description: '删除 ABAP 行为实现。',
   inputSchema: {

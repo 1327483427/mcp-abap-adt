@@ -11,7 +11,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取结构体',
+  name: 'GetStructure',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取 ABAP 结构体的完整信息（包含定义和元数据）。',
   inputSchema: {

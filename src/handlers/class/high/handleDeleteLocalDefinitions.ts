@@ -11,7 +11,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除本地定义',
+  name: 'DeleteLocalDefinitions',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '删除 ABAP 类中的本地定义（TYPE）。',
   inputSchema: {

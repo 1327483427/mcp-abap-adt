@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活函数组低级',
+  name: 'ActivateFunctionGroupLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】激活 ABAP 函数组。',
   inputSchema: {

@@ -7,7 +7,7 @@ import {
 } from './serviceBindingPayloadUtils';
 
 export const TOOL_DEFINITION = {
-  name: '获取服务绑定',
+  name: 'GetServiceBinding',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取 OData 服务绑定的完整配置信息。',
   inputSchema: {

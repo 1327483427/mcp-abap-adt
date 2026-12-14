@@ -7,7 +7,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { return_error, return_response } from '../../../lib/utils';
 import { validateTransportRequest } from '../../../utils/transportValidation.js';
 export const TOOL_DEFINITION = {
-  name: '创建元数据扩展',
+  name: 'CreateMetadataExtension',
   available_in: ['onprem', 'cloud'] as const,
   description: '在 SAP 系统中创建新的元数据扩展（DDLX）。',
   inputSchema: {

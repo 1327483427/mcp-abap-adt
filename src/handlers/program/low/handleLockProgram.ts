@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '锁定程序低级',
+  name: 'LockProgramLow',
   available_in: ['onprem', 'legacy'] as const,
   description: '【低级】锁定 ABAP 程序以便进行修改。',
   inputSchema: {

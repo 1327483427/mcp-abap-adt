@@ -3,6 +3,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import {
   ErrorCode,
   encodeSapObjectName,
+  extractAdtErrorMessage,
   McpError,
   makeAdtRequestWithTimeout,
 } from '../../../lib/utils';
@@ -14,7 +15,7 @@ import { writeResultToFile } from '../../../lib/writeResultToFile';
 // Need infrastructure.readInclude() that returns source code
 
 export const TOOL_DEFINITION = {
-  name: '获取Include',
+  name: 'GetInclude',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【只读】获取 ABAP Include 的源代码。',
   inputSchema: {
@@ -22,7 +23,10 @@ export const TOOL_DEFINITION = {
   },
 } as const;
 
-export async function handleGetInclude(context: HandlerContext, args: any) {
+export async function handleGetInclude(
+  context: HandlerContext,
+  args: { include_name?: string; filePath?: string },
+) {
   const { connection, logger } = context;
   try {
     if (!args?.include_name) {
@@ -35,6 +39,9 @@ export async function handleGetInclude(context: HandlerContext, args: any) {
       url,
       'GET',
       'default',
+      undefined,
+      undefined,
+      { Accept: 'text/plain' },
     );
     const plainText = response.data;
     if (args.filePath) {
@@ -51,15 +58,16 @@ export async function handleGetInclude(context: HandlerContext, args: any) {
       ],
     };
   } catch (error) {
+    const message = extractAdtErrorMessage(error, 'Failed to read Include');
     logger?.error(
-      `Error getting include ${args?.include_name ?? ''}: ${error instanceof Error ? error.message : String(error)}`,
+      `Error getting include ${args?.include_name ?? ''}: ${message}`,
     );
     return {
       isError: true,
       content: [
         {
           type: 'text',
-          text: error instanceof Error ? error.message : String(error),
+          text: message,
         },
       ],
     };

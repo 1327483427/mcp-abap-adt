@@ -1,5 +1,5 @@
 export const TOOL_DEFINITION = {
-  name: '按类型获取对象',
+  name: 'GetObjectsByType',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 ABAP 系统中特定类型的所有对象列表。',
   inputSchema: {

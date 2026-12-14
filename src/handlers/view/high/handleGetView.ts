@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取视图',
+  name: 'GetView',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '获取 ABAP 视图的完整信息（包含定义和元数据）。',
   inputSchema: {

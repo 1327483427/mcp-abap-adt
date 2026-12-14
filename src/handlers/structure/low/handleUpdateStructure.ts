@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新结构体低级',
+  name: 'UpdateStructureLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】更新 ABAP 结构体的定义。',
   inputSchema: {

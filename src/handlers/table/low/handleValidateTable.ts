@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证表低级',
+  name: 'ValidateTableLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】验证 ABAP 数据库表的创建或更新是否合法。',
   inputSchema: {

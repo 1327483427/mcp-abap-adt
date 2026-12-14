@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新表低级',
+  name: 'UpdateTableLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】更新 ABAP 数据库表的定义。',
   inputSchema: {

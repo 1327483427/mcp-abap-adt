@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取函数组',
+  name: 'GetFunctionGroup',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '获取 ABAP 函数组的完整信息（包含元数据和内容列表）。',
   inputSchema: {

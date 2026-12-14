@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证对象低级',
+  name: 'ValidateObjectLow',
   available_in: ['onprem', 'cloud'] as const,
   description:
     '【低级】通用验证接口。验证指定的 ABAP 对象的创建或更新是否合法。',

@@ -11,7 +11,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除本地宏',
+  name: 'DeleteLocalMacros',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '删除 ABAP 类中的本地宏（DEFINE）。',
   inputSchema: {

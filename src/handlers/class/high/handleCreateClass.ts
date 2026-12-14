@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建类',
+  name: 'CreateClass',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description:
     '在 SAP 系统中创建新的 ABAP 类。创建处于初始状态的类对象，之后使用 UpdateClass 设置源代码。',

@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证数据元素低级',
+  name: 'ValidateDataElementLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】验证 ABAP 数据元素的创建或更新是否合法。',
   inputSchema: {

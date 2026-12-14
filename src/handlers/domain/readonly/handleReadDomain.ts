@@ -7,7 +7,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '读取域',
+  name: 'ReadDomain',
   available_in: ['onprem', 'cloud'] as const,
   description:
     '【只读】通过 ADT API 读取 ABAP 域定义和元数据（包、负责人类、描述等）。',

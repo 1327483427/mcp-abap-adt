@@ -18,7 +18,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新接口',
+  name: 'UpdateInterface',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '更新 ABAP 接口的源代码。',
   inputSchema: {

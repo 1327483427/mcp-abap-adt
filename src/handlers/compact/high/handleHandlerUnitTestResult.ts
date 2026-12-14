@@ -3,7 +3,7 @@ import { handleGetUnitTestResult } from '../../unit_test/high/handleGetUnitTestR
 import { compactUnitTestResultSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器单元测试结果',
+  name: 'HandlerUnitTestResult',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取单元测试的执行结果。',
   inputSchema: compactUnitTestResultSchema,

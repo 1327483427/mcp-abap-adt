@@ -3,7 +3,7 @@ import { handleCreateTransport } from '../../transport/high/handleCreateTranspor
 import { compactTransportCreateSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器传输创建',
+  name: 'HandlerTransportCreate',
   available_in: ['onprem', 'cloud'] as const,
   description: '创建传输请求。',
   inputSchema: compactTransportCreateSchema,

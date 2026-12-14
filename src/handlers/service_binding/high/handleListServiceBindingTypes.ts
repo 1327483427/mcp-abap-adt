@@ -7,7 +7,7 @@ import {
 } from './serviceBindingPayloadUtils';
 
 export const TOOL_DEFINITION = {
-  name: '列出服务绑定类型',
+  name: 'ListServiceBindingTypes',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】列出可用的 OData 服务绑定类型。',
   inputSchema: {

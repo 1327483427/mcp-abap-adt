@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建数据元素低级',
+  name: 'CreateDataElementLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】在 SAP 系统中创建新的 ABAP 数据元素。',
   inputSchema: {

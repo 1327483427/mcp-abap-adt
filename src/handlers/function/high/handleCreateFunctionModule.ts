@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建函数模块',
+  name: 'CreateFunctionModule',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description:
     'Create a new ABAP function module within an existing function group. Creates the function module in initial state. Use UpdateFunctionModule to set source code afterwards.',

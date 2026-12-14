@@ -3,7 +3,7 @@ import { handleRuntimeGetProfilerTraceData } from '../../system/readonly/handleR
 import { compactProfileViewSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器性能视图',
+  name: 'HandlerProfileView',
   available_in: ['onprem'] as const,
   description: '【只读】查看性能分析跟踪文件的详细数据。',
   inputSchema: compactProfileViewSchema,

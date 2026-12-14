@@ -11,7 +11,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { return_error, return_response } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取本地测试类',
+  name: 'GetLocalTestClass',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '获取 ABAP 类中的本地测试类列表。',
   inputSchema: {

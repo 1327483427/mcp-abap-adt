@@ -17,7 +17,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活行为定义低级',
+  name: 'ActivateBehaviorDefinitionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】激活 ABAP 行为定义（BDEF）。',
   inputSchema: {

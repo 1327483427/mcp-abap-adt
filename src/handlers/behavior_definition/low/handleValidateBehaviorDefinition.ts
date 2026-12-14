@@ -19,7 +19,7 @@ import {
   return_response,
 } from '../../../lib/utils';
 export const TOOL_DEFINITION = {
-  name: '验证行为定义低级',
+  name: 'ValidateBehaviorDefinitionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】验证 ABAP 行为定义（BDEF）的创建或更新是否合法。',
   inputSchema: {

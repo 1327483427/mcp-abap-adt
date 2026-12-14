@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取数据元素',
+  name: 'GetDataElement',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取 ABAP 数据元素的完整信息（包含定义和元数据）。',
   inputSchema: {

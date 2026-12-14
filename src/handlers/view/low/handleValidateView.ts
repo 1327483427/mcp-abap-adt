@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证视图低级',
+  name: 'ValidateViewLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】验证 ABAP 视图的创建或更新是否合法。',
   inputSchema: {

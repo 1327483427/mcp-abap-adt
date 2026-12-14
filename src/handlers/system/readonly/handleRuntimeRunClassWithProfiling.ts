@@ -3,7 +3,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { return_error, return_response } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '运行类性能分析',
+  name: 'RuntimeRunClassWithProfiling',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】使用性能分析模式运行 ABAP 类方法。',
   inputSchema: {

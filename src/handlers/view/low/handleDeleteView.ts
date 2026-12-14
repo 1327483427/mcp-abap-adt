@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除视图低级',
+  name: 'DeleteViewLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】删除 ABAP 视图。',
   inputSchema: {

@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活数据元素低级',
+  name: 'ActivateDataElementLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】激活 ABAP 数据元素。',
   inputSchema: {

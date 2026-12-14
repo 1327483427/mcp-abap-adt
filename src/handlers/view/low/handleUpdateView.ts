@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新视图低级',
+  name: 'UpdateViewLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】更新 ABAP 视图的定义。',
   inputSchema: {

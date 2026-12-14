@@ -19,7 +19,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取类型信息',
+  name: 'GetTypeInfo',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取指定 ABAP 数据类型的详细信息。',
   inputSchema: {

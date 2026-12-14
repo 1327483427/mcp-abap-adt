@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建程序低级',
+  name: 'CreateProgramLow',
   available_in: ['onprem', 'legacy'] as const,
   description: '【低级】在 SAP 系统中创建新的 ABAP 程序（报告）。',
   inputSchema: {

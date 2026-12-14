@@ -10,7 +10,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { return_error, return_response } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取对象结构低级',
+  name: 'GetObjectStructureLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】获取 ABAP 对象的结构信息。',
   inputSchema: {

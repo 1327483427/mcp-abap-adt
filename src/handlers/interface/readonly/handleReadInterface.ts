@@ -7,7 +7,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '读取接口',
+  name: 'ReadInterface',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description:
     '【只读】通过 ADT API 读取 ABAP 接口的源代码和元数据（包、负责人类、描述等）。',

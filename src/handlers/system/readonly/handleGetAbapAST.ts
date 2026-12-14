@@ -2,7 +2,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { ErrorCode, McpError } from '../../../lib/utils';
 import { writeResultToFile } from '../../../lib/writeResultToFile';
 export const TOOL_DEFINITION = {
-  name: '获取ABAP抽象语法树',
+  name: 'GetAbapAST',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】解析 ABAP 代码并返回抽象语法树（AST）JSON 格式。',
   inputSchema: {

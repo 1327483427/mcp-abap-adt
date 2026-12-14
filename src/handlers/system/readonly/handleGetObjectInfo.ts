@@ -5,7 +5,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { ErrorCode, McpError } from '../../../lib/utils';
 import { handleSearchObject } from '../../search/readonly/handleSearchObject';
 export const TOOL_DEFINITION = {
-  name: '获取对象信息',
+  name: 'GetObjectInfo',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 ABAP 对象的详细信息（类型、描述、包等）。',
   inputSchema: {

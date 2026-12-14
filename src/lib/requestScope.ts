@@ -25,6 +25,7 @@ export interface ScopedSystemContext {
 
 export interface RequestScope {
   systemKey: string;
+  environment?: 'onprem' | 'cloud' | 'legacy';
   systemContext?: ScopedSystemContext;
 }
 

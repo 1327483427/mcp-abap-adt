@@ -17,7 +17,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '检查行为定义低级',
+  name: 'CheckBdefLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】检查 ABAP 行为定义（BDEF）的语法和一致性。',
   inputSchema: {

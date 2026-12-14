@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '检查函数模块低级',
+  name: 'CheckFunctionModuleLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】检查 ABAP 函数模块的语法和一致性。',
   inputSchema: {

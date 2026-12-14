@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除服务定义',
+  name: 'DeleteServiceDefinition',
   available_in: ['onprem', 'cloud'] as const,
   description: '删除 OData 服务定义。',
   inputSchema: {

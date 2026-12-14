@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '解锁元数据扩展低级',
+  name: 'UnlockMetadataExtensionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】解锁 ABAP 元数据扩展（DDLX），释放修改锁。',
   inputSchema: {

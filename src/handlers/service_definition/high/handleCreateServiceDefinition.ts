@@ -18,7 +18,7 @@ import {
 } from '../../../lib/utils';
 import { validateTransportRequest } from '../../../utils/transportValidation.js';
 export const TOOL_DEFINITION = {
-  name: '创建服务定义',
+  name: 'CreateServiceDefinition',
   available_in: ['onprem', 'cloud'] as const,
   description: '在 SAP 系统中创建新的 OData 服务定义。',
   inputSchema: {

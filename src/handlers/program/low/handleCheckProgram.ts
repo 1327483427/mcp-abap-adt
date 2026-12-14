@@ -17,7 +17,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '检查程序低级',
+  name: 'CheckProgramLow',
   available_in: ['onprem', 'legacy'] as const,
   description: '【低级】检查 ABAP 程序的语法和一致性。',
   inputSchema: {

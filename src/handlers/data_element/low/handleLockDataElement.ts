@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '锁定数据元素低级',
+  name: 'LockDataElementLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】锁定 ABAP 数据元素以便进行修改。',
   inputSchema: {

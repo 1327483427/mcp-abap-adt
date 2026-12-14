@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取接口',
+  name: 'GetInterface',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '获取 ABAP 接口的完整信息（包含源代码和元数据）。',
   inputSchema: {

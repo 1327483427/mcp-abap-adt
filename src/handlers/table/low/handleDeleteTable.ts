@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除表低级',
+  name: 'DeleteTableLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】删除 ABAP 数据库表。',
   inputSchema: {

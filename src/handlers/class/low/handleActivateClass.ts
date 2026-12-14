@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活类低级',
+  name: 'ActivateClassLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】激活 ABAP 类。返回激活状态及所有警告/错误信息。',
   inputSchema: {

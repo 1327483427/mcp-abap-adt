@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活元数据扩展低级',
+  name: 'ActivateMetadataExtensionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】激活 ABAP 元数据扩展（DDLX）。',
   inputSchema: {

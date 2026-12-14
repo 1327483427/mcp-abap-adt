@@ -13,7 +13,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取CDS单元测试',
+  name: 'GetCdsUnitTest',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '获取 CDS 单元测试的完整信息。',
   inputSchema: {

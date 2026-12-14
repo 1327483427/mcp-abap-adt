@@ -27,13 +27,13 @@
  * - The "code" field always contains the full source code for each object (not truncated).
  * - All includes are resolved recursively and added after the main object.
  * - The order is: main object first, then all includes in tree traversal order.
- * - If the object or code is not found, an error is returned.
+ * - Failed Include reads have a null code field and an error message.
  *
  * Purpose: mass code export, audit, dependency analysis, migration, backup.
  */
 
 export const TOOL_DEFINITION = {
-  name: '获取程序完整代码',
+  name: 'GetProgFullCode',
   available_in: ['onprem', 'legacy'] as const,
   description:
     '【只读】获取 ABAP 程序或函数组的完整代码，包括所有包含的程序（Include），按树遍历顺序返回。',
@@ -72,49 +72,50 @@ export async function handleGetProgFullCode(
   const { name, type } = args;
   const typeUpper = type.toUpperCase();
 
-  // Helper to recursively collect includes for a program/include
-  async function collectIncludes(
-    objectName: string,
-    collected: Set<string> = new Set(),
-  ): Promise<string[]> {
-    if (collected.has(objectName)) return [];
-    collected.add(objectName);
+  const codeObjects: Array<{
+    OBJECT_TYPE: 'PROG/P' | 'FUGR' | 'PROG/I';
+    OBJECT_NAME: string;
+    code: string | null;
+    error?: string;
+  }> = [];
+  const collected = new Set<string>();
 
-    // Try to get include source
-    const includeResult = await handleGetInclude(context, {
-      include_name: objectName,
-    });
-    let code: string | null = null;
-    if (
-      Array.isArray(includeResult?.content) &&
-      includeResult.content.length > 0
-    ) {
-      const c = includeResult.content[0];
-      if (c.type === 'text' && 'data' in c) code = c.data as string;
-    }
+  async function collectIncludes(source: string): Promise<void> {
+    const declarations =
+      /^\s*INCLUDE\s*:\s*([A-Z0-9_/,\s]+)\.|^\s*INCLUDE\s+([A-Z0-9_/]+)(?:\s+IF\s+FOUND)?\s*\./gim;
+    for (const match of source.matchAll(declarations)) {
+      const names = match[1] ? match[1].split(',') : [match[2]];
+      for (const candidate of names) {
+        const includeName = candidate.trim();
+        const key = includeName.toUpperCase();
+        if (!key || collected.has(key)) continue;
+        collected.add(key);
 
-    // Find nested includes in code (ABAP: INCLUDE <name>. or 'INCLUDE <name> .')
-    const includeRegex = /^\s*INCLUDE\s+([A-Z0-9_/]+)\s*\.\s*$/gim;
-    const nested: string[] = [];
-    if (typeof code === 'string') {
-      let match: RegExpExecArray | null = includeRegex.exec(code);
-      while (match !== null) {
-        nested.push(match[1]);
-        match = includeRegex.exec(code);
+        const result = await handleGetInclude(context, {
+          include_name: includeName,
+        });
+        const item = result.content[0];
+        if (result.isError) {
+          codeObjects.push({
+            OBJECT_TYPE: 'PROG/I',
+            OBJECT_NAME: includeName,
+            code: null,
+            error: item.text,
+          });
+          continue;
+        }
+
+        codeObjects.push({
+          OBJECT_TYPE: 'PROG/I',
+          OBJECT_NAME: includeName,
+          code: item.text,
+        });
+        await collectIncludes(item.text);
       }
     }
-
-    // Recursively collect all nested includes
-    let allNested: string[] = [];
-    for (const inc of nested) {
-      allNested = allNested.concat(await collectIncludes(inc, collected));
-    }
-
-    return [objectName, ...allNested];
   }
 
   try {
-    let codeObjects: any[] = [];
     if (typeUpper === 'PROG/P') {
       // Get main program code
       const client = createAdtClient(connection, logger);
@@ -149,60 +150,7 @@ export async function handleGetProgFullCode(
         code: progCode,
       });
 
-      // Find all includes in program code
-      const includeRegex = /^\s*INCLUDE\s+([A-Z0-9_/]+)\s*\.\s*$/gim;
-      const includeListRegex = /^\s*INCLUDE:\s*([A-Z0-9_/,\s]+)\./gim;
-      const includes: string[] = [];
-      if (typeof progCode === 'string') {
-        let match: RegExpExecArray | null = includeRegex.exec(progCode);
-        // Match single INCLUDE <name>.
-        while (match !== null) {
-          includes.push(match[1]);
-          match = includeRegex.exec(progCode);
-        }
-        // Match INCLUDE: <name1>, <name2>, ...
-        let listMatch: RegExpExecArray | null = includeListRegex.exec(progCode);
-        while (listMatch !== null) {
-          const list = listMatch[1]
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean);
-          includes.push(...list);
-          listMatch = includeListRegex.exec(progCode);
-        }
-      }
-
-      // Recursively collect all includes (with deduplication)
-      const collected = new Set<string>();
-      for (const inc of includes) {
-        const all = await collectIncludes(inc, collected);
-        for (const incName of all) {
-          if (
-            !codeObjects.some(
-              (obj) =>
-                obj.OBJECT_TYPE === 'PROG/I' && obj.OBJECT_NAME === incName,
-            )
-          ) {
-            // Get code for each include
-            const incResult = await handleGetInclude(context, {
-              include_name: incName,
-            });
-            let incCode: string | null = null;
-            if (
-              Array.isArray(incResult?.content) &&
-              incResult.content.length > 0
-            ) {
-              const c = incResult.content[0];
-              if (c.type === 'text' && 'text' in c) incCode = c.text as string;
-            }
-            codeObjects.push({
-              OBJECT_TYPE: 'PROG/I',
-              OBJECT_NAME: incName,
-              code: incCode,
-            });
-          }
-        }
-      }
+      await collectIncludes(progCode);
     } else if (typeUpper === 'FUGR') {
       // Get function group main code
       const client = createAdtClient(connection, logger);
@@ -237,48 +185,7 @@ export async function handleGetProgFullCode(
         code: fgCode,
       });
 
-      // Find all includes in function group code
-      const includeRegex = /^\s*INCLUDE\s+([A-Z0-9_/]+)\s*\.\s*$/gim;
-      const includes: string[] = [];
-      if (typeof fgCode === 'string') {
-        let match: RegExpExecArray | null = includeRegex.exec(fgCode);
-        while (match !== null) {
-          includes.push(match[1]);
-          match = includeRegex.exec(fgCode);
-        }
-      }
-
-      // Recursively collect all includes (with deduplication)
-      const collected = new Set<string>();
-      for (const inc of includes) {
-        const all = await collectIncludes(inc, collected);
-        for (const incName of all) {
-          if (
-            !codeObjects.some(
-              (obj) =>
-                obj.OBJECT_TYPE === 'PROG/I' && obj.OBJECT_NAME === incName,
-            )
-          ) {
-            // Get code for each include
-            const incResult = await handleGetInclude(context, {
-              include_name: incName,
-            });
-            let incCode: string | null = null;
-            if (
-              Array.isArray(incResult?.content) &&
-              incResult.content.length > 0
-            ) {
-              const c = incResult.content[0];
-              if (c.type === 'text' && 'data' in c) incCode = c.data as string;
-            }
-            codeObjects.push({
-              OBJECT_TYPE: 'PROG/I',
-              OBJECT_NAME: incName,
-              code: incCode,
-            });
-          }
-        }
-      }
+      await collectIncludes(fgCode);
     } else {
       return {
         isError: true,
@@ -290,15 +197,6 @@ export async function handleGetProgFullCode(
         ],
       };
     }
-
-    // Normalize spaces in code fields: replace 2+ spaces with 1
-    codeObjects = codeObjects.map((obj) => ({
-      ...obj,
-      code:
-        typeof obj.code === 'string'
-          ? obj.code.replace(/ {2,}/g, ' ')
-          : obj.code,
-    }));
 
     const fullResult = {
       name,

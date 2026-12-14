@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证域低级',
+  name: 'ValidateDomainLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】验证 ABAP 域的创建或更新是否合法。',
   inputSchema: {

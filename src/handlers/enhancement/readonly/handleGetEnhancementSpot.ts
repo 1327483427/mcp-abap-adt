@@ -8,7 +8,7 @@ import {
 } from '../../../lib/utils';
 import { writeResultToFile } from '../../../lib/writeResultToFile';
 export const TOOL_DEFINITION = {
-  name: '获取增强点',
+  name: 'GetEnhancementSpot',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 ABAP 增强点（Enhancement Spot）的信息。',
   inputSchema: {

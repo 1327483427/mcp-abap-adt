@@ -10,7 +10,7 @@ import {
   return_response,
 } from '../../../lib/utils';
 export const TOOL_DEFINITION = {
-  name: '更新元数据扩展',
+  name: 'UpdateMetadataExtension',
   available_in: ['onprem', 'cloud'] as const,
   description: '更新 ABAP 元数据扩展（DDLX）的定义。',
   inputSchema: {

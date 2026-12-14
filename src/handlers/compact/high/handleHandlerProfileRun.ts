@@ -4,7 +4,7 @@ import { handleRuntimeRunProgramWithProfiling } from '../../system/readonly/hand
 import { compactProfileRunSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器性能运行',
+  name: 'HandlerProfileRun',
   available_in: ['onprem'] as const,
   description: '使用性能分析模式运行程序或类方法。',
   inputSchema: compactProfileRunSchema,

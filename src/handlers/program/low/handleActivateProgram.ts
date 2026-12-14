@@ -17,7 +17,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活程序低级',
+  name: 'ActivateProgramLow',
   available_in: ['onprem', 'legacy'] as const,
   description: '【低级】激活 ABAP 程序。',
   inputSchema: {

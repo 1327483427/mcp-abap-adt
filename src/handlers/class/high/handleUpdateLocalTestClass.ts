@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新本地测试类',
+  name: 'UpdateLocalTestClass',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '更新 ABAP 类中的本地测试类。',
   inputSchema: {

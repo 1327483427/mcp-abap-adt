@@ -17,7 +17,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新行为实现',
+  name: 'UpdateBehaviorImplementation',
   available_in: ['onprem', 'cloud'] as const,
   description: '更新 ABAP 行为实现的源代码。',
   inputSchema: {

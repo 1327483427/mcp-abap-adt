@@ -29,7 +29,10 @@ let cached: IAdtSystemContext | undefined;
  *   SAP_SYSTEM_TYPE=onprem  → modern on-premise (default)
  */
 function detectLegacy(): boolean {
-  return process.env.SAP_SYSTEM_TYPE?.toLowerCase() === 'legacy';
+  return (
+    (getRequestScope()?.environment ??
+      process.env.SAP_SYSTEM_TYPE?.toLowerCase()) === 'legacy'
+  );
 }
 
 /**

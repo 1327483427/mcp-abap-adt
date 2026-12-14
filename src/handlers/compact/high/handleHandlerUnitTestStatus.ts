@@ -3,7 +3,7 @@ import { handleGetUnitTestStatus } from '../../unit_test/high/handleGetUnitTestS
 import { compactUnitTestStatusSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器单元测试状态',
+  name: 'HandlerUnitTestStatus',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取单元测试的执行状态。',
   inputSchema: compactUnitTestStatusSchema,

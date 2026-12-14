@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证函数组低级',
+  name: 'ValidateFunctionGroupLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】验证 ABAP 函数组的创建或更新是否合法。',
   inputSchema: {

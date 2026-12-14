@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '锁定表低级',
+  name: 'LockTableLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】锁定 ABAP 数据库表以便进行修改。',
   inputSchema: {

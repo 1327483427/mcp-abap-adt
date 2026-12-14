@@ -10,7 +10,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { ErrorCode, McpError } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取引用',
+  name: 'GetWhereUsed',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】查找指定 ABAP 对象被引用的位置（Where-Used 分析）。',
   inputSchema: {

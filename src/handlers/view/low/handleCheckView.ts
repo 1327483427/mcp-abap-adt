@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '检查视图低级',
+  name: 'CheckViewLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】检查 ABAP 视图的语法和一致性。',
   inputSchema: {

@@ -9,7 +9,7 @@ import {
 type ServiceBindingTypeInput = 'ODataV2' | 'ODataV4';
 
 export const TOOL_DEFINITION = {
-  name: '创建服务绑定',
+  name: 'CreateServiceBinding',
   available_in: ['onprem', 'cloud'] as const,
   description: '在 SAP 系统中创建新的 OData 服务绑定。',
   inputSchema: {

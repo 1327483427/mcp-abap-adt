@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取本地定义',
+  name: 'GetLocalDefinitions',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '获取 ABAP 类中的本地定义（TYPE）列表。',
   inputSchema: {

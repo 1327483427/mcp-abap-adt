@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建元数据扩展低级',
+  name: 'CreateMetadataExtensionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】在 SAP 系统中创建新的元数据扩展（DDLX）。',
   inputSchema: {

@@ -12,7 +12,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新本地类型',
+  name: 'UpdateLocalTypes',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '更新 ABAP 类中的本地类型（TYPE）。',
   inputSchema: {

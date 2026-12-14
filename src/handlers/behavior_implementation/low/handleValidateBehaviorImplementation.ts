@@ -17,7 +17,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证行为实现低级',
+  name: 'ValidateBehaviorImplementationLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】验证 ABAP 行为实现的创建或更新是否合法。',
   inputSchema: {

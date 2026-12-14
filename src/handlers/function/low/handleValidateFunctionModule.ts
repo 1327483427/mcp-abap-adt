@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证函数模块低级',
+  name: 'ValidateFunctionModuleLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】验证 ABAP 函数模块的创建或更新是否合法。',
   inputSchema: {

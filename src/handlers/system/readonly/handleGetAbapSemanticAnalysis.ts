@@ -2,7 +2,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { ErrorCode, McpError } from '../../../lib/utils';
 import { writeResultToFile } from '../../../lib/writeResultToFile';
 export const TOOL_DEFINITION = {
-  name: '获取ABAP语义分析',
+  name: 'GetAbapSemanticAnalysis',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】对 ABAP 代码进行语义分析并返回分析结果。',
   inputSchema: {

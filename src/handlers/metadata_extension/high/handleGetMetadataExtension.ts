@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取元数据扩展',
+  name: 'GetMetadataExtension',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取 ABAP 元数据扩展（DDLX）的完整信息（包含定义和元数据）。',
   inputSchema: {

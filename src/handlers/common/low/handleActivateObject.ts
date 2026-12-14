@@ -12,7 +12,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活对象低级',
+  name: 'ActivateObjectLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】通用激活接口。激活指定的 ABAP 对象。',
   inputSchema: {

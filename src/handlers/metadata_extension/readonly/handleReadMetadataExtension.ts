@@ -7,7 +7,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '读取元数据扩展',
+  name: 'ReadMetadataExtension',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】通过 ADT API 读取元数据扩展（DDLX）的定义和元数据。',
   inputSchema: {

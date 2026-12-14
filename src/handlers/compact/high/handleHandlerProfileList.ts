@@ -3,7 +3,7 @@ import { handleRuntimeListProfilerTraceFiles } from '../../system/readonly/handl
 import { compactProfileListSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器性能列表',
+  name: 'HandlerProfileList',
   available_in: ['onprem'] as const,
   description: '【只读】列出性能分析跟踪文件列表。',
   inputSchema: compactProfileListSchema,

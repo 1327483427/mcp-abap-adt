@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活结构体低级',
+  name: 'ActivateStructureLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】激活 ABAP 结构体。',
   inputSchema: {

@@ -15,7 +15,7 @@ import {
 import { validateTransportRequest } from '../../../utils/transportValidation.js';
 
 export const TOOL_DEFINITION = {
-  name: '创建接口',
+  name: 'CreateInterface',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '在 SAP 系统中创建新的 ABAP 接口。',
   inputSchema: {

@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除本地测试类',
+  name: 'DeleteLocalTestClass',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '删除 ABAP 类中的本地测试类。',
   inputSchema: {

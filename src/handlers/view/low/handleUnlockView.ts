@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '解锁视图低级',
+  name: 'UnlockViewLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】解锁 ABAP 视图，释放修改锁。',
   inputSchema: {

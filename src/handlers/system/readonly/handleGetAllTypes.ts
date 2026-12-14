@@ -6,7 +6,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { createAdtClient } from '../../../lib/clients';
 import type { HandlerContext } from '../../../lib/handlers/interfaces';
 export const TOOL_DEFINITION = {
-  name: '获取ADT类型',
+  name: 'GetAdtTypes',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 ABAP 系统中所有可用的 ADT 对象类型列表。',
   inputSchema: {

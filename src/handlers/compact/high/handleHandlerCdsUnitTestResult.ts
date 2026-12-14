@@ -3,7 +3,7 @@ import { handleGetCdsUnitTestResult } from '../../unit_test/high/handleGetCdsUni
 import { compactCdsUnitTestResultSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器CDS单元测试结果',
+  name: 'HandlerCdsUnitTestResult',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取 CDS 单元测试的执行结果。',
   inputSchema: compactCdsUnitTestResultSchema,

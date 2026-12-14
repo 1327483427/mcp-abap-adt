@@ -12,7 +12,7 @@ import { return_error, return_response } from '../../../lib/utils';
 import { validateTransportRequest } from '../../../utils/transportValidation.js';
 
 export const TOOL_DEFINITION = {
-  name: '创建行为定义',
+  name: 'CreateBehaviorDefinition',
   available_in: ['onprem', 'cloud'] as const,
   description: '在 SAP 系统中创建新的 ABAP 行为定义（BDEF）。',
   inputSchema: {

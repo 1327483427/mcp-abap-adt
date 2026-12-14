@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '检查对象低级',
+  name: 'CheckObjectLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】通用检查接口。检查指定的 ABAP 对象的语法和一致性。',
   inputSchema: {

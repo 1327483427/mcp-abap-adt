@@ -5,7 +5,7 @@ import { ErrorCode, McpError } from '../../../lib/utils';
 import { writeResultToFile } from '../../../lib/writeResultToFile';
 
 export const TOOL_DEFINITION = {
-  name: '获取包内容',
+  name: 'GetPackageContents',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【只读】获取 ABAP 包内的对象列表，支持递归遍历子包。',
   inputSchema: {

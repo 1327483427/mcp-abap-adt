@@ -5,7 +5,7 @@ import { handleGetClass } from '../../class/high/handleGetClass';
 import { handleGetFunctionModule } from '../../function_module/high/handleGetFunctionModule';
 import { handleGetInterface } from '../../interface/high/handleGetInterface';
 export const TOOL_DEFINITION = {
-  name: '获取ABAP系统符号',
+  name: 'GetAbapSystemSymbols',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 ABAP 系统符号表。',
   inputSchema: {

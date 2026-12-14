@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建域低级',
+  name: 'CreateDomainLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】在 SAP 系统中创建新的 ABAP 域。',
   inputSchema: {

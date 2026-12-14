@@ -3,7 +3,7 @@ import { handleRuntimeGetDumpById } from '../../system/readonly/handleRuntimeGet
 import { compactDumpViewSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器转储视图',
+  name: 'HandlerDumpView',
   available_in: ['onprem'] as const,
   description: '【只读】查看 ABAP 转储的详细信息。',
   inputSchema: compactDumpViewSchema,

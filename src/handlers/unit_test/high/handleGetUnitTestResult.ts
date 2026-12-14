@@ -13,7 +13,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取单元测试结果',
+  name: 'GetUnitTestResult',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '获取 ABAP 单元测试的执行结果。',
   inputSchema: {

@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '验证元数据扩展低级',
+  name: 'ValidateMetadataExtensionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】验证 ABAP 元数据扩展（DDLX）的创建或更新是否合法。',
   inputSchema: {

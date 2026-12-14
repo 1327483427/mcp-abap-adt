@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建函数组低级',
+  name: 'CreateFunctionGroupLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】在 SAP 系统中创建新的 ABAP 函数组。',
   inputSchema: {

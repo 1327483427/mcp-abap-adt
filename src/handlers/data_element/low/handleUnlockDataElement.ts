@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '解锁数据元素低级',
+  name: 'UnlockDataElementLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】解锁 ABAP 数据元素，释放修改锁。',
   inputSchema: {

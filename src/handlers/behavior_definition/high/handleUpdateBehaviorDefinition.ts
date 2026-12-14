@@ -11,7 +11,7 @@ import {
   return_response,
 } from '../../../lib/utils';
 export const TOOL_DEFINITION = {
-  name: '更新行为定义',
+  name: 'UpdateBehaviorDefinition',
   available_in: ['onprem', 'cloud'] as const,
   description: '更新 ABAP 行为定义（BDEF）的源代码。',
   inputSchema: {

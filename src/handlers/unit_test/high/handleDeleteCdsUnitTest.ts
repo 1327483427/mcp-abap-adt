@@ -13,7 +13,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除CDS单元测试',
+  name: 'DeleteCdsUnitTest',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '删除 CDS 单元测试。',
   inputSchema: {

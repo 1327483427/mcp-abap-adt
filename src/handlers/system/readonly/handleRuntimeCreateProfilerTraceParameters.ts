@@ -3,7 +3,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { return_error, return_response } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建性能跟踪参数',
+  name: 'RuntimeCreateProfilerTraceParameters',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】创建性能分析跟踪参数。',
   inputSchema: {

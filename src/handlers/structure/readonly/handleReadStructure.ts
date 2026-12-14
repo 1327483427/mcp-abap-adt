@@ -7,7 +7,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '读取结构体',
+  name: 'ReadStructure',
   available_in: ['onprem', 'cloud'] as const,
   description:
     '【只读】通过 ADT API 读取 ABAP 结构体定义和元数据（包、负责人类、描述等）。',

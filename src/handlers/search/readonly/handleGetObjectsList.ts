@@ -2,7 +2,7 @@ import type { AdtClient } from '@mcp-abap-adt/adt-clients';
 import { createAdtClient } from '../../../lib/clients';
 
 export const TOOL_DEFINITION = {
-  name: '获取对象列表',
+  name: 'GetObjectsList',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 ABAP 系统中所有指定类型的对象列表。',
   inputSchema: {

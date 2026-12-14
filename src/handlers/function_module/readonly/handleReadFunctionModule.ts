@@ -7,7 +7,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '读取函数模块',
+  name: 'ReadFunctionModule',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【只读】通过 ADT API 读取 ABAP 函数模块的定义和源代码。',
   inputSchema: {

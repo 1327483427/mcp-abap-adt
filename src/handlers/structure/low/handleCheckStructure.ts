@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '检查结构体低级',
+  name: 'CheckStructureLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】检查 ABAP 结构体的语法和一致性。',
   inputSchema: {

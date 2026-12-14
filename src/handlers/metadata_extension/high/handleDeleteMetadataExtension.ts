@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除元数据扩展',
+  name: 'DeleteMetadataExtension',
   available_in: ['onprem', 'cloud'] as const,
   description: '删除 ABAP 元数据扩展（DDLX）。',
   inputSchema: {

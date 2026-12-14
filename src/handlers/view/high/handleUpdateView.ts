@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新视图',
+  name: 'UpdateView',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '更新 ABAP 视图的定义。',
   inputSchema: {

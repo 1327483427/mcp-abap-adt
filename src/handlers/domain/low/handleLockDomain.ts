@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '锁定域低级',
+  name: 'LockDomainLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】锁定 ABAP 域以便进行修改。',
   inputSchema: {

@@ -13,6 +13,7 @@ coverage/
 !*.tgz  # But allow in releases
 
 # Environment variables
+/destinations/
 .env
 .env.local
 .env.*.local

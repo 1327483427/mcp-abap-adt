@@ -10,7 +10,7 @@ import {
 } from '../../../lib/utils';
 import { writeResultToFile } from '../../../lib/writeResultToFile';
 export const TOOL_DEFINITION = {
-  name: '获取增强列表',
+  name: 'GetEnhancements',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 SAP 系统中的增强对象列表。',
   inputSchema: {

@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '锁定函数模块低级',
+  name: 'LockFunctionModuleLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】锁定 ABAP 函数模块以便进行修改。',
   inputSchema: {

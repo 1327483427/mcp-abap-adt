@@ -3,7 +3,7 @@ import { handleRuntimeListDumps } from '../../system/readonly/handleRuntimeListD
 import { compactDumpListSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器转储列表',
+  name: 'HandlerDumpList',
   available_in: ['onprem'] as const,
   description: '【只读】列出 SAP 系统中的 ABAP 转储列表。',
   inputSchema: compactDumpListSchema,

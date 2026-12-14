@@ -128,6 +128,9 @@ export class ServerConfigManager {
       useAuthBroker: parsed.useAuthBroker,
       browserAuthPort: parsed.browserAuthPort,
       allowDestinationHeader: parsed.allowDestinationHeader,
+      destinationsDir:
+        ArgumentsParser.getArgument('--destinations-dir') ||
+        process.env.MCP_DESTINATIONS_DIR,
       connectionType: parsed.connectionType,
       systemType: parsed.systemType,
       tls:
@@ -277,6 +280,7 @@ AUTHENTICATION:
                                    Alternative: SAP_SYSTEM_TYPE env var in .env
   --auth-broker-path=<path>        Custom path for auth-broker storage
                                    Example: --auth-broker-path=~/prj/tmp/
+  --destinations-dir=<path>       Load local <alias>.env files for HTTP multi-system routing
   --browser-auth-port=<port>       OAuth callback port for browser authentication
                                    (default: 5000 http, 4000 sse, 4001 stdio)
   --allow-destination-header       Allow x-mcp-destination header to override

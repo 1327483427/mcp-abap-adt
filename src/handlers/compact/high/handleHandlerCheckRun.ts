@@ -5,7 +5,7 @@ import type { CompactObjectType } from './compactObjectTypes';
 import { compactCheckRunSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器检查',
+  name: 'HandlerCheckRun',
   available_in: ['onprem', 'cloud'] as const,
   description: '检查操作。检查 ABAP 对象的语法和一致性。',
   inputSchema: compactCheckRunSchema,

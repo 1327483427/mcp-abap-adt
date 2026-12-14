@@ -25,7 +25,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取传输请求',
+  name: 'GetTransport',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取传输请求的详细信息。',
   inputSchema: {

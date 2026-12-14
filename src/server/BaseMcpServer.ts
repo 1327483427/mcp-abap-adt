@@ -3,12 +3,16 @@ import type { AuthBroker } from '@mcp-abap-adt/auth-broker';
 import type { AbapConnection } from '@mcp-abap-adt/connection';
 import type { Logger } from '@mcp-abap-adt/logger';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
+import { z } from 'zod';
 import type { HandlerContext } from '../handlers/interfaces.js';
+import type { LocalDestination } from '../lib/config/localDestinations.js';
 import { createConnection } from '../lib/connectionFactory.js';
 import {
   getOrCreatePooledConnection,
   type PooledConnection,
 } from '../lib/connectionPool.js';
+import { BaseHandlerGroup } from '../lib/handlers/base/BaseHandlerGroup.js';
 import type {
   IHandlersRegistry,
   SapEnvironment,
@@ -53,9 +57,32 @@ export abstract class BaseMcpServer extends McpServer {
    */
   private cachedConnection: PooledConnection | null = null;
 
-  constructor(options: { name: string; version?: string; logger?: Logger }) {
-    super({ name: options.name, version: options.version ?? '1.0.0' });
+  private readonly allowedDestinations?: readonly LocalDestination[];
+  private readonly selectedDestination?: LocalDestination;
+
+  constructor(options: {
+    name: string;
+    version?: string;
+    logger?: Logger;
+    localDestinations?: readonly LocalDestination[];
+    selectedDestination?: LocalDestination;
+  }) {
+    const instructions = options.localDestinations
+      ? '调用工具前先确认目标 SAP 系统，每次调用用 x-mcp-destination 选择一个系统。\n' +
+        options.localDestinations
+          .map(
+            (item) =>
+              `${item.alias} ${item.description ?? ''}（${item.readOnly ? '只读' : '读写'}）`,
+          )
+          .join('\n')
+      : undefined;
+    super(
+      { name: options.name, version: options.version ?? '1.0.0' },
+      { instructions },
+    );
     this.logger = options.logger ?? getDefaultLogger();
+    this.allowedDestinations = options.localDestinations;
+    this.selectedDestination = options.selectedDestination;
   }
 
   /**
@@ -238,7 +265,10 @@ export abstract class BaseMcpServer extends McpServer {
   protected setConnectionContextFromHeaders(
     headers: Record<string, string | string[] | undefined>,
   ): void {
-    const { params, metadata } = extractSapConnectionFromHeaders(headers);
+    const { params, metadata } = extractSapConnectionFromHeaders(
+      headers,
+      !this.allowedDestinations,
+    );
     this.connectionContext = {
       sessionId: params.authType === 'jwt' ? 'direct-jwt' : 'direct-basic',
       connectionParams: params,
@@ -354,8 +384,53 @@ export abstract class BaseMcpServer extends McpServer {
             args: unknown,
           ) => Promise<unknown>;
           type HandlerFnArgsOnly = (args: unknown) => Promise<unknown>;
+          const name = entry.toolDefinition.name;
+          const isReadOnly =
+            /^(Get|Read|Search|Query)/.test(name) ||
+            new Set([
+              'HandlerGet',
+              'HandlerValidate',
+              'HandlerCheckRun',
+              'HandlerDumpList',
+              'HandlerDumpView',
+              'HandlerProfileList',
+              'HandlerProfileView',
+              'HandlerUnitTestStatus',
+              'HandlerUnitTestResult',
+              'HandlerCdsUnitTestStatus',
+              'HandlerCdsUnitTestResult',
+              'RuntimeListDumps',
+              'RuntimeGetDumpById',
+              'RuntimeListProfilerTraceFiles',
+              'RuntimeGetProfilerTraceData',
+              'RuntimeAnalyzeProfilerTrace',
+              'DescribeByList',
+              'ListTransports',
+            ]).has(name);
 
-          const wrappedHandler = async (args: unknown) => {
+          const wrappedHandler = async (input: unknown) => {
+            let args = input;
+            if (
+              this.allowedDestinations &&
+              input &&
+              typeof input === 'object'
+            ) {
+              const { 'x-mcp-destination': _destination, ...toolArgs } =
+                input as Record<string, unknown>;
+              args = toolArgs;
+            }
+            if (this.allowedDestinations && !this.selectedDestination) {
+              throw new McpError(
+                ErrorCode.InvalidParams,
+                'Select a SAP destination with x-mcp-destination.',
+              );
+            }
+            if (this.selectedDestination?.readOnly && !isReadOnly) {
+              throw new McpError(
+                ErrorCode.InvalidRequest,
+                `Tool ${name} is forbidden on read-only SAP destination ${this.selectedDestination.alias}.`,
+              );
+            }
             // Get connection from context (this.connectionContext)
             // Token will be automatically refreshed via AuthBroker if needed
             const context: HandlerContext = {
@@ -371,6 +446,10 @@ export abstract class BaseMcpServer extends McpServer {
               handlerPromise = (entry.handler as HandlerFnWithContext)(
                 context,
                 args,
+              );
+            } else if (group instanceof BaseHandlerGroup) {
+              handlerPromise = group.runWithContext(context, () =>
+                (entry.handler as HandlerFnArgsOnly)(args),
               );
             } else {
               try {
@@ -455,7 +534,9 @@ export abstract class BaseMcpServer extends McpServer {
           // Skip tools not available in the current SAP environment
           const availableIn = entry.toolDefinition.available_in;
           if (availableIn && availableIn.length > 0) {
-            const envType = process.env.SAP_SYSTEM_TYPE?.toLowerCase();
+            const envType =
+              getRequestScope()?.environment ??
+              process.env.SAP_SYSTEM_TYPE?.toLowerCase();
             const currentEnv: SapEnvironment =
               envType === 'legacy'
                 ? 'legacy'
@@ -476,7 +557,14 @@ export abstract class BaseMcpServer extends McpServer {
             entry.toolDefinition.name,
             {
               description: entry.toolDefinition.description,
-              inputSchema: zodSchema,
+              inputSchema: this.allowedDestinations
+                ? {
+                    ...zodSchema,
+                    'x-mcp-destination': z
+                      .enum(this.allowedDestinations.map((item) => item.alias))
+                      .optional(),
+                  }
+                : zodSchema,
             },
             wrappedHandler,
           );

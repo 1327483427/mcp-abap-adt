@@ -8,7 +8,7 @@ import {
 } from '../../../lib/utils';
 import { writeResultToFile } from '../../../lib/writeResultToFile';
 export const TOOL_DEFINITION = {
-  name: '获取增强实现',
+  name: 'GetEnhancementImpl',
   available_in: ['onprem', 'cloud'] as const,
   description:
     '【只读】获取 ABAP 增强实现（Enhancement Implementation）的信息。',

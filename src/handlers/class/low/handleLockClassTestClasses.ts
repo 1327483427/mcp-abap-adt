@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '锁定类测试类低级',
+  name: 'LockClassTestClassesLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】锁定 ABAP 类的测试类以便进行修改。',
   inputSchema: {

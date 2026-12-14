@@ -4,7 +4,7 @@ import { return_error, return_response } from '../../../lib/utils';
 import { parseRuntimePayloadToJson } from './runtimePayloadParser';
 
 export const TOOL_DEFINITION = {
-  name: '分析性能跟踪',
+  name: 'RuntimeAnalyzeProfilerTrace',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】分析性能分析跟踪数据并生成报告。',
   inputSchema: {

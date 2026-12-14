@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '解锁行为定义低级',
+  name: 'UnlockBehaviorDefinitionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】解锁 ABAP 行为定义（BDEF），释放修改锁。',
   inputSchema: {

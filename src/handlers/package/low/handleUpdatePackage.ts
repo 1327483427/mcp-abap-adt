@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新包低级',
+  name: 'UpdatePackageLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】更新 ABAP 开发包的属性。',
   inputSchema: {

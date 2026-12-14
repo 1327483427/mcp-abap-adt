@@ -18,7 +18,7 @@ import {
 import { validateTransportRequest } from '../../../utils/transportValidation.js';
 
 export const TOOL_DEFINITION = {
-  name: '创建程序',
+  name: 'CreateProgram',
   available_in: ['onprem', 'legacy'] as const,
   description: '在 SAP 系统中创建新的 ABAP 程序（报告）。',
   inputSchema: {

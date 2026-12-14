@@ -7,7 +7,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { return_error, return_response } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取非激活对象',
+  name: 'GetInactiveObjects',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 SAP 系统中的非激活（未激活）对象列表。',
   inputSchema: {

@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新数据元素低级',
+  name: 'UpdateDataElementLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】更新 ABAP 数据元素的定义。',
   inputSchema: {

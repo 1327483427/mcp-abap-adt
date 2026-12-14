@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取域',
+  name: 'GetDomain',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取 ABAP 域的完整信息（包含定义和元数据）。',
   inputSchema: {

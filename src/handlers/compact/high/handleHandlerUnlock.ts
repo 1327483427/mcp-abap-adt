@@ -5,7 +5,7 @@ import type { CompactObjectType } from './compactObjectTypes';
 import { compactUnlockSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器解锁',
+  name: 'HandlerUnlock',
   available_in: ['onprem', 'cloud'] as const,
   description: '解锁操作。解锁指定的 ABAP 对象，释放修改锁。',
   inputSchema: compactUnlockSchema,

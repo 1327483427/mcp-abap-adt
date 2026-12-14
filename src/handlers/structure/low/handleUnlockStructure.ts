@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '解锁结构体低级',
+  name: 'UnlockStructureLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】解锁 ABAP 结构体，释放修改锁。',
   inputSchema: {

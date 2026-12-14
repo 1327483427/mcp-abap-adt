@@ -33,7 +33,7 @@ type DurationOptions = {
 };
 
 export const TOOL_DEFINITION = {
-  name: '运行类单元测试低级',
+  name: 'RunClassUnitTestsLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】运行 ABAP 类的单元测试。',
   inputSchema: {

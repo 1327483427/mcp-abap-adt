@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除域低级',
+  name: 'DeleteDomainLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】删除 ABAP 域。',
   inputSchema: {

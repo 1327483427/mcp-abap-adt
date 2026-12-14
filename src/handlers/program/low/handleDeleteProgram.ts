@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除程序低级',
+  name: 'DeleteProgramLow',
   available_in: ['onprem', 'legacy'] as const,
   description: '【低级】删除 ABAP 程序。',
   inputSchema: {

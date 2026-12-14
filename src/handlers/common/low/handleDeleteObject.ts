@@ -11,7 +11,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除对象低级',
+  name: 'DeleteObjectLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】通用删除接口。删除指定的 ABAP 对象。',
   inputSchema: {

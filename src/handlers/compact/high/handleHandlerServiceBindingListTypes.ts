@@ -3,7 +3,7 @@ import { handleListServiceBindingTypes } from '../../service_binding/high/handle
 import { compactServiceBindingListTypesSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器服务绑定类型列表',
+  name: 'HandlerServiceBindingListTypes',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】列出可用的 OData 服务绑定类型。',
   inputSchema: compactServiceBindingListTypesSchema,

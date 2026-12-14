@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活视图低级',
+  name: 'ActivateViewLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】激活 ABAP 视图。',
   inputSchema: {

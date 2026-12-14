@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除结构体低级',
+  name: 'DeleteStructureLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】删除 ABAP 结构体。',
   inputSchema: {

@@ -7,7 +7,7 @@ import {
 } from './serviceBindingPayloadUtils';
 
 export const TOOL_DEFINITION = {
-  name: '删除服务绑定',
+  name: 'DeleteServiceBinding',
   available_in: ['onprem', 'cloud'] as const,
   description: '删除 OData 服务绑定。',
   inputSchema: {

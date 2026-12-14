@@ -13,7 +13,7 @@ import {
   return_response,
 } from '../../../lib/utils';
 export const TOOL_DEFINITION = {
-  name: '删除类低级',
+  name: 'DeleteClassLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】删除 ABAP 类。',
   inputSchema: {

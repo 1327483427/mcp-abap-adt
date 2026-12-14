@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除数据元素',
+  name: 'DeleteDataElement',
   available_in: ['onprem', 'cloud'] as const,
   description: '删除 ABAP 数据元素。',
   inputSchema: {

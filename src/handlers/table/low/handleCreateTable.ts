@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '创建表低级',
+  name: 'CreateTableLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】在 SAP 系统中创建新的 ABAP 数据库表。',
   inputSchema: {

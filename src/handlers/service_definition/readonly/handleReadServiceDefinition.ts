@@ -7,7 +7,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '读取服务定义',
+  name: 'ReadServiceDefinition',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】通过 ADT API 读取 OData 服务定义的配置信息。',
   inputSchema: {

@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取程序',
+  name: 'GetProgram',
   available_in: ['onprem', 'legacy'] as const,
   description: '获取 ABAP 程序的完整信息（包含源代码和元数据）。',
   inputSchema: {

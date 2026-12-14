@@ -5,7 +5,7 @@ import type { CompactObjectType } from './compactObjectTypes';
 import { compactActivateSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器激活',
+  name: 'HandlerActivate',
   available_in: ['onprem', 'cloud'] as const,
   description:
     '激活操作。支持单对象模式（object_name, object_adt_type）和批量模式（objects[]）。',

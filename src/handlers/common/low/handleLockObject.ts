@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '锁定对象低级',
+  name: 'LockObjectLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】通用锁定接口。锁定指定的 ABAP 对象以便进行修改。',
   inputSchema: {

@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '解锁函数组低级',
+  name: 'UnlockFunctionGroupLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】解锁 ABAP 函数组，释放修改锁。',
   inputSchema: {

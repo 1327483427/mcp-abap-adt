@@ -5,7 +5,7 @@ import type { CompactObjectType } from './compactObjectTypes';
 import { compactValidateSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器验证',
+  name: 'HandlerValidate',
   available_in: ['onprem', 'cloud'] as const,
   description:
     '验证对象创建前的合法性。必需参数 object_type：CLASS、PROGRAM、INTERFACE、FUNCTION_GROUP、FUNCTION_MODULE、TABLE、STRUCTURE、VIEW、DOMAIN、DATA_ELEMENT、PACKAGE、METADATA_EXTENSION 等。',

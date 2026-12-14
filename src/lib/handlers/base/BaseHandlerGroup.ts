@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
 import type { HandlerContext } from '../../../handlers/interfaces.js';
@@ -14,10 +15,16 @@ import { jsonSchemaToZod } from '../utils/schemaUtils.js';
  */
 export abstract class BaseHandlerGroup implements IHandlerGroup {
   protected abstract groupName: string;
-  protected context: HandlerContext;
+  private readonly activeContext = new AsyncLocalStorage<HandlerContext>();
 
-  constructor(context: HandlerContext) {
-    this.context = context;
+  constructor(private readonly initialContext: HandlerContext) {}
+
+  protected get context(): HandlerContext {
+    return this.activeContext.getStore() ?? this.initialContext;
+  }
+
+  runWithContext<T>(context: HandlerContext, handler: () => T): T {
+    return this.activeContext.run(context, handler);
   }
   /**
    * Gets the name of the handler group

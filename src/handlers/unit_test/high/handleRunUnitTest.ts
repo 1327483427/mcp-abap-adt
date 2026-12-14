@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '运行单元测试',
+  name: 'RunUnitTest',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '运行 ABAP 单元测试。',
   inputSchema: {

@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取类单元测试状态低级',
+  name: 'GetClassUnitTestStatusLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】获取 ABAP 类单元测试的执行状态。',
   inputSchema: {

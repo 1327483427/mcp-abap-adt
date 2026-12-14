@@ -4,7 +4,7 @@ import { return_error, return_response } from '../../../lib/utils';
 import { parseRuntimePayloadToJson } from './runtimePayloadParser';
 
 export const TOOL_DEFINITION = {
-  name: '列出转储',
+  name: 'RuntimeListDumps',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】列出 SAP 系统中的 ABAP 转储（Runtime Dump）列表。',
   inputSchema: {

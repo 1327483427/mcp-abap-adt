@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除行为定义低级',
+  name: 'DeleteBehaviorDefinitionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】删除 ABAP 行为定义（BDEF）。',
   inputSchema: {

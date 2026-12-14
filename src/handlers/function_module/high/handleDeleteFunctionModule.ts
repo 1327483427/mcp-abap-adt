@@ -14,7 +14,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '删除函数模块',
+  name: 'DeleteFunctionModule',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '删除 ABAP 函数模块。',
   inputSchema: {

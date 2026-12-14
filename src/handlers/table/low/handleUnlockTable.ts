@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '解锁表低级',
+  name: 'UnlockTableLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】解锁 ABAP 数据库表，释放修改锁。',
   inputSchema: {

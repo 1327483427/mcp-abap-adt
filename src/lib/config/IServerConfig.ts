@@ -49,6 +49,7 @@ export interface IServerConfig {
   browserAuthPort?: number;
   /** Allow x-mcp-destination header to override default destination (--allow-destination-header) */
   allowDestinationHeader?: boolean;
+  destinationsDir?: string;
 
   // ============================================================================
   // TRANSPORT CONFIGURATION

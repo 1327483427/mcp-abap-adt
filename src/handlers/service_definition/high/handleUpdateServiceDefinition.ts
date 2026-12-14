@@ -18,7 +18,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新服务定义',
+  name: 'UpdateServiceDefinition',
   available_in: ['onprem', 'cloud'] as const,
   description: '更新 OData 服务定义的配置。',
   inputSchema: {

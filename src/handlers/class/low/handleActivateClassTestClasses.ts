@@ -15,7 +15,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '激活类测试类低级',
+  name: 'ActivateClassTestClassesLow',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【低级】激活 ABAP 类的测试类。',
   inputSchema: {

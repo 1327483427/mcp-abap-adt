@@ -10,7 +10,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { return_error, return_response } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '获取包树',
+  name: 'GetPackageTree',
   available_in: ['onprem', 'cloud'] as const,
   description: '获取 ABAP 包的层次结构树。',
   inputSchema: {

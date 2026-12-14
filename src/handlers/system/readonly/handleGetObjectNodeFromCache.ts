@@ -1,5 +1,5 @@
 export const TOOL_DEFINITION = {
-  name: '从缓存获取对象节点',
+  name: 'GetObjectNodeFromCache',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】从缓存中获取 ABAP 对象的节点信息。',
   inputSchema: {

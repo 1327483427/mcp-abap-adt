@@ -1,5 +1,5 @@
 export const TOOL_DEFINITION = {
-  name: '描述列表',
+  name: 'DescribeByList',
   available_in: ['onprem', 'cloud'] as const,
   description: '【只读】获取 ABAP 系统中的对象描述信息列表。',
   inputSchema: {

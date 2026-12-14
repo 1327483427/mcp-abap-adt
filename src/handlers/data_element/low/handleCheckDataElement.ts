@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '检查数据元素低级',
+  name: 'CheckDataElementLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】检查 ABAP 数据元素的语法和一致性。',
   inputSchema: {

@@ -16,7 +16,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '锁定行为定义低级',
+  name: 'LockBehaviorDefinitionLow',
   available_in: ['onprem', 'cloud'] as const,
   description: '【低级】锁定 ABAP 行为定义（BDEF）以便进行修改。',
   inputSchema: {

@@ -3,7 +3,7 @@ import { handleRunUnitTest } from '../../unit_test/high/handleRunUnitTest';
 import { compactUnitTestRunSchema } from './compactSchemas';
 
 export const TOOL_DEFINITION = {
-  name: '处理器单元测试运行',
+  name: 'HandlerUnitTestRun',
   available_in: ['onprem', 'cloud'] as const,
   description: '运行单元测试。',
   inputSchema: compactUnitTestRunSchema,

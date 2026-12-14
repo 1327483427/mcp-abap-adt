@@ -12,7 +12,7 @@ import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { return_error, return_response } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '更新函数模块',
+  name: 'UpdateFunctionModule',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '更新 ABAP 函数模块的源代码。',
   inputSchema: {

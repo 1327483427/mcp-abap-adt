@@ -7,7 +7,7 @@ import {
 } from '../../../lib/utils';
 
 export const TOOL_DEFINITION = {
-  name: '读取函数组',
+  name: 'ReadFunctionGroup',
   available_in: ['onprem', 'cloud', 'legacy'] as const,
   description: '【只读】通过 ADT API 读取 ABAP 函数组的定义和元数据。',
   inputSchema: {
